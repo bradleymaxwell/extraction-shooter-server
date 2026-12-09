@@ -1,0 +1,30 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ExtractionShooter.Server", "ExtractionShooter.Server\ExtractionShooter.Server.csproj", "{7B74F86F-4509-496E-93AA-8C30525781E7}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Solution Items", "Solution Items", "{106E34EB-3382-46FC-AAEF-2A97718001C5}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ExtractionShooter.Server.Api", "ExtractionShooter.Server.Api\ExtractionShooter.Server.Api.csproj", "{82BB47C8-879C-4643-BAC2-A79657E5C6B9}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ExtractionShooter.Server.Worker", "ExtractionShooter.Server.Worker\ExtractionShooter.Server.Worker.csproj", "{4DEB3A5B-8294-4CD4-A6A5-DB860E1DF5A9}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{7B74F86F-4509-496E-93AA-8C30525781E7}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{7B74F86F-4509-496E-93AA-8C30525781E7}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{7B74F86F-4509-496E-93AA-8C30525781E7}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{7B74F86F-4509-496E-93AA-8C30525781E7}.Release|Any CPU.Build.0 = Release|Any CPU
+		{82BB47C8-879C-4643-BAC2-A79657E5C6B9}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{82BB47C8-879C-4643-BAC2-A79657E5C6B9}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{82BB47C8-879C-4643-BAC2-A79657E5C6B9}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{82BB47C8-879C-4643-BAC2-A79657E5C6B9}.Release|Any CPU.Build.0 = Release|Any CPU
+		{4DEB3A5B-8294-4CD4-A6A5-DB860E1DF5A9}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{4DEB3A5B-8294-4CD4-A6A5-DB860E1DF5A9}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{4DEB3A5B-8294-4CD4-A6A5-DB860E1DF5A9}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{4DEB3A5B-8294-4CD4-A6A5-DB860E1DF5A9}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+EndGlobal
