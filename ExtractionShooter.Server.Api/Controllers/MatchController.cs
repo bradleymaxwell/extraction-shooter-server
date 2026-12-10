@@ -18,7 +18,7 @@ public class MatchController : ControllerBase
     [HttpPost(Name = "queue")]
     public async Task<IActionResult> Queue(QueueRequest request)
     {
-        await _matchService.QueueAsync(request.UserIds, "default-map");
+        await _matchService.QueueAsync(request.UserIds, MatchService.MapId);
         return Ok();
     }
 }
