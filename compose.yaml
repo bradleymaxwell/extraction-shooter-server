@@ -64,3 +64,9 @@ services:
     depends_on:
       - redis
       - dynamodb-local
+  extractionshooter.server.api:
+    image: extractionshooter.server.api
+    build:
+      context: .
+      dockerfile: ExtractionShooter.Server.Api/Dockerfile
+
