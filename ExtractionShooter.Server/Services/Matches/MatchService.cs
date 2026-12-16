@@ -1,3 +1,5 @@
+using ExtractionShooter.Server.Services.Sqs;
+
 namespace ExtractionShooter.Server.Services.Matches;
 
 public class MatchService
@@ -8,10 +10,12 @@ public class MatchService
     private const int BaseLoadoutScoreSpreadTolerance = 150;
     private const int ExtendedLoadoutScoreSpreadTolerance = 350;
     private readonly MatchRepository _matchRepository;
+    private readonly SqsService _sqsService;
 
-    public MatchService(MatchRepository matchRepository)
+    public MatchService(MatchRepository matchRepository, SqsService sqsService)
     {
         _matchRepository = matchRepository;
+        _sqsService = sqsService;
     }
     
     public async Task QueueAsync(HashSet<string> userIds, string mapId)
@@ -100,7 +104,14 @@ public class MatchService
                 continue;
             }
 
-            // TODO: set up the dedicated match lobby here
+            // Publish before removing tickets: if publishing fails the tickets stay queued and get retried next tick.
+            var message = new CreateMatchMessage(
+                Guid.NewGuid(),
+                MapId,
+                currentMatchedTickets.Select(t => new CreateMatchMessage.Team(t.Id, t.UserIds)).ToList(),
+                now);
+            await _sqsService.SendMessageAsync(message, stoppingToken);
+
             foreach (var matchedTicket in currentMatchedTickets)
             {
                 matchedTickets.Add(matchedTicket.Id);

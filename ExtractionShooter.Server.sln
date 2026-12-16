@@ -8,6 +8,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ExtractionShooter.Server.Wo
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ExtractionShooter.Server.Api", "ExtractionShooter.Server.Api\ExtractionShooter.Server.Api.csproj", "{FAD8E50C-5751-4CA3-86B7-BA178F8A6D84}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ExtractionShooter.Server.GameHost", "ExtractionShooter.Server.GameHost\ExtractionShooter.Server.GameHost.csproj", "{654316CB-FF08-4538-8FC1-0C8B99FC10CE}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -26,5 +28,9 @@ Global
 		{FAD8E50C-5751-4CA3-86B7-BA178F8A6D84}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{FAD8E50C-5751-4CA3-86B7-BA178F8A6D84}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{FAD8E50C-5751-4CA3-86B7-BA178F8A6D84}.Release|Any CPU.Build.0 = Release|Any CPU
+		{654316CB-FF08-4538-8FC1-0C8B99FC10CE}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{654316CB-FF08-4538-8FC1-0C8B99FC10CE}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{654316CB-FF08-4538-8FC1-0C8B99FC10CE}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{654316CB-FF08-4538-8FC1-0C8B99FC10CE}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 EndGlobal

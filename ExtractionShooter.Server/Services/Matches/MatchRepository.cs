@@ -11,7 +11,7 @@ public class MatchRepository
     private static string GetScoreSortedSetKey(string mapId) => $"match_queue:score:{mapId}";
     private readonly DynamoRepository _dynamoRepository;
     private readonly RedisRepository _redisRepository;
-    
+
     public MatchRepository(DynamoRepository dynamoRepository, RedisRepository redisRepository)
     {
         _dynamoRepository = dynamoRepository;

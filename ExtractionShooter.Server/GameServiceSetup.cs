@@ -1,7 +1,9 @@
 using Amazon.DynamoDBv2;
 using Amazon.Runtime;
+using Amazon.SQS;
 using ExtractionShooter.Server.Infrastructure;
 using ExtractionShooter.Server.Services.Matches;
+using ExtractionShooter.Server.Services.Sqs;
 using ExtractionShooter.Server.Services.Stash;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -31,6 +33,8 @@ public static class GameServiceSetup
                 config);
         });
 
+        services.AddSqsServices(configuration);
+
         services.AddSingleton<IConnectionMultiplexer>(_ =>
         {
             var connectionString = configuration["Redis:ConnectionString"];
@@ -48,5 +52,33 @@ public static class GameServiceSetup
         services.AddSingleton<RedisRepository>();
         services.AddSingleton<MatchService>();
         services.AddSingleton<MatchRepository>();
+    }
+
+    /// <summary>
+    /// Registers only the SQS client and <see cref="SqsService"/>. Used on its own by hosts (e.g. GameHost)
+    /// that need messaging but not DynamoDB/Redis.
+    /// </summary>
+    public static void AddSqsServices(this IServiceCollection services, IConfiguration configuration)
+    {
+        services.AddSingleton<IAmazonSQS>(_ =>
+        {
+            var serviceUrl = configuration["Sqs:ServiceUrl"];
+            if (string.IsNullOrWhiteSpace(serviceUrl))
+            {
+                // No local endpoint configured: use real AWS with the default credential chain.
+                return new AmazonSQSClient();
+            }
+
+            var config = new AmazonSQSConfig
+            {
+                ServiceURL = serviceUrl
+            };
+
+            return new AmazonSQSClient(
+                new BasicAWSCredentials("local", "local"),
+                config);
+        });
+
+        services.AddSingleton<SqsService>();
     }
 }
