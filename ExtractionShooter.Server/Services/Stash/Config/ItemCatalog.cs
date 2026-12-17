@@ -6,8 +6,7 @@ namespace ExtractionShooter.Server.Services.Stash;
 public class ItemCatalog
 {
     private const string ResourceName = "items.json";
-
-    private readonly IReadOnlyList<ItemConfig> _items;
+    public IReadOnlyList<ItemConfig> All { get; }
     private readonly Dictionary<string, ItemConfig> _itemsById;
     private readonly double _totalSpawnWeight;
 
@@ -19,7 +18,7 @@ public class ItemCatalog
         var file = JsonConvert.DeserializeObject<ItemsFile>(reader.ReadToEnd())
             ?? throw new InvalidOperationException($"'{ResourceName}' is empty.");
 
-        _items = file.Items;
+        All = file.Items;
         _itemsById = file.Items.ToDictionary(i => i.Id);
         _totalSpawnWeight = file.Items.Sum(i => i.SpawnChancePercentage);
     }
@@ -30,7 +29,7 @@ public class ItemCatalog
     public ItemConfig RollSpawn(Random random)
     {
         var roll = random.NextDouble() * _totalSpawnWeight;
-        foreach (var item in _items)
+        foreach (var item in All)
         {
             roll -= item.SpawnChancePercentage;
             if (roll < 0)
@@ -39,7 +38,7 @@ public class ItemCatalog
             }
         }
 
-        return _items[^1];
+        return All[^1];
     }
 
     private record ItemsFile([property: JsonProperty("items")] List<ItemConfig> Items);

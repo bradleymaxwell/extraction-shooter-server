@@ -1,50 +1,52 @@
+using ExtractionShooter.Server.Infrastructure;
+using ExtractionShooter.Server.Services.Matches;
+
 namespace ExtractionShooter.Server.Services.Stash;
 
 public class StashService
 {
     private readonly StashRepository _stashRepository;
+    private readonly DatabaseTransactionFactory _databaseTransactionFactory;
     private readonly ItemCatalog _itemCatalog;
-    
-    public StashService(StashRepository stashRepository, ItemCatalog itemCatalog)
+
+    public StashService(StashRepository stashRepository, DatabaseTransactionFactory databaseTransactionFactory, ItemCatalog itemCatalog)
     {
         _stashRepository = stashRepository;
+        _databaseTransactionFactory = databaseTransactionFactory;
         _itemCatalog = itemCatalog;
     }
 
-    public async Task<object?> InsureAsync()
+    public async Task<IReadOnlyList<StashSlot>> GetAsync(string userId)
     {
-        throw new NotImplementedException();
+        return await _stashRepository.GetAllAsync(userId);
     }
 
     /// <summary>
-    /// Equips the highest gear score item the player has for each slot type (primary_weapon, armor, ...) and unequips
-    /// everything else. Slot types with no items in the stash are left empty. Returns false if the player is queued or
-    /// in a match, where their loadout is locked until the GameHost deletes their ticket at match end.
+    /// Equips the item in the given stash slot and unequips any equipped item of the same slot type (primary_weapon,
+    /// armor, ...). The player's loadout is locked while they're queued or in a match.
     /// </summary>
-    public async Task<bool> EquipBestAsync(string userId)
+    public async Task<EquipResult> EquipAsync(string userId, int slot)
     {
-        var stashSlots = await _stashRepository.GetAllAsync(userId);
-        if (stashSlots.Count == 0)
+        await using var transaction = await _databaseTransactionFactory.BeginAsync();
+        if (await MatchRepository.IsPlayerMatchLockedAsync(userId, transaction))
         {
-            return true; // nothing to equip
+            return EquipResult.MatchLocked;
         }
 
-        // On a gear score tie, keep whichever is already equipped, then the lowest slot number.
-        var bestSlots = stashSlots
-            .GroupBy(s => _itemCatalog.Get(s.Item.ConfigId).Slot)
-            .Select(slotType => slotType
-                .OrderByDescending(s => _itemCatalog.Get(s.Item.ConfigId).GearScore)
-                .ThenByDescending(s => s.IsEquipped)
-                .ThenBy(s => s.Slot)
-                .First()
-                .Slot);
+        var stashSlots = await StashRepository.GetAndLockAllAsync(userId, transaction);
+        var slotToEquip = stashSlots.FirstOrDefault(s => s.Slot == slot);
+        if (slotToEquip is null)
+        {
+            return EquipResult.SlotEmpty;
+        }
 
-        return await _stashRepository.TrySetEquippedAsync(userId, bestSlots);
-    }
+        var slotType = _itemCatalog.Get(slotToEquip.Item.ConfigId).Slot;
+        var slotsToUnequip = stashSlots
+            .Where(s => s.IsEquipped && s.Slot != slot && _itemCatalog.Get(s.Item.ConfigId).Slot == slotType)
+            .Select(s => s.Slot);
 
-
-    public async Task<object?> CraftAsync()
-    {
-        throw new NotImplementedException();
+        await StashRepository.SetEquippedAsync(userId, slot, slotsToUnequip, transaction);
+        await transaction.CommitAsync();
+        return EquipResult.Equipped;
     }
 }

@@ -53,6 +53,15 @@ public class MatchRepository
         }
     }
 
+    /// <summary>True if the player is on a ticket, i.e. queued or in a match.</summary>
+    public static async Task<bool> IsPlayerMatchLockedAsync(string userId, DatabaseTransaction transaction)
+    {
+        return await transaction.Connection.ExecuteScalarAsync<bool>(
+            "SELECT EXISTS (SELECT 1 FROM match_ticket_players WHERE user_id = @UserId)",
+            new { UserId = userId },
+            transaction.NpgsqlTransaction);
+    }
+
     /// <summary>
     /// Takes the queue-processing lock so only one API instance processes the queue per tick. Returns null if another
     /// instance has it. Dispose the result to release it.

@@ -1,5 +1,6 @@
 using Amazon.Runtime;
 using Amazon.SQS;
+using ExtractionShooter.Server.Infrastructure;
 using ExtractionShooter.Server.Services.Inbox;
 using ExtractionShooter.Server.Services.Matches;
 using ExtractionShooter.Server.Services.Sqs;
@@ -24,6 +25,8 @@ public static class GameServiceSetup
 
             return NpgsqlDataSource.Create(connectionString);
         });
+
+        services.AddSingleton<DatabaseTransactionFactory>();
 
         services.AddSqsServices(configuration);
 

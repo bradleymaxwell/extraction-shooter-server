@@ -66,7 +66,7 @@ public class MatchSimulator
             }
 
             _logger.LogInformation("[{MatchId}] Match finished", _matchId);
-            await ApplyMatchResultsAsync();
+            await _matchService.ApplyMatchResultsAsync(AllPlayers);
         }
         catch (Exception ex)
         {
@@ -75,40 +75,7 @@ public class MatchSimulator
         }
         finally
         {
-            await DeleteTicketsAsync();
-        }
-    }
-
-    /// <summary>Updates the players' stashes. Only runs if the match finished, so a crashed match changes nothing.</summary>
-    private async Task ApplyMatchResultsAsync()
-    {
-        try
-        {
-            var overflowItemsByUserId = await _matchService.ApplyMatchResultsAsync(AllPlayers);
-            _logger.LogInformation("[{MatchId}] Stashes updated", _matchId);
-            foreach (var (userId, items) in overflowItemsByUserId)
-            {
-                _logger.LogInformation(
-                    "[{MatchId}] Player {PlayerId}'s stash is full, {ItemCount} extracted items sent to their inbox: {Items}",
-                    _matchId, userId, items.Count, string.Join(", ", items.Select(i => i.ConfigId)));
-            }
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "[{MatchId}] Failed to apply the match results to stashes and inboxes", _matchId);
-        }
-    }
-
-    /// <summary>Deletes the match's tickets (the team keys are ticket IDs) so the players can queue again.</summary>
-    private async Task DeleteTicketsAsync()
-    {
-        try
-        {
             await _matchRepository.DeleteTicketsAsync(_teams.Keys);
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "[{MatchId}] Failed to delete tickets; the match queue worker will clean them up", _matchId);
         }
     }
 

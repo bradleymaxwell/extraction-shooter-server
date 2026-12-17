@@ -1,3 +1,4 @@
+using ExtractionShooter.Server.Infrastructure;
 using ExtractionShooter.Server.Services.Inbox;
 using ExtractionShooter.Server.Services.Sqs;
 using ExtractionShooter.Server.Services.Stash;
@@ -15,15 +16,23 @@ public class MatchService
     private static readonly TimeSpan StaleMatchedTicketAge = TimeSpan.FromMinutes(2);
     private readonly MatchRepository _matchRepository;
     private readonly StashRepository _stashRepository;
-    private readonly InboxService _inboxService;
+    private readonly InboxRepository _inboxRepository;
+    private readonly DatabaseTransactionFactory _databaseTransactionFactory;
     private readonly ItemCatalog _itemCatalog;
     private readonly SqsService _sqsService;
 
-    public MatchService(MatchRepository matchRepository, StashRepository stashRepository, InboxService inboxService, ItemCatalog itemCatalog, SqsService sqsService)
+    public MatchService(
+        MatchRepository matchRepository,
+        StashRepository stashRepository,
+        InboxRepository inboxRepository,
+        DatabaseTransactionFactory databaseTransactionFactory,
+        ItemCatalog itemCatalog,
+        SqsService sqsService)
     {
         _matchRepository = matchRepository;
         _stashRepository = stashRepository;
-        _inboxService = inboxService;
+        _inboxRepository = inboxRepository;
+        _databaseTransactionFactory = databaseTransactionFactory;
         _itemCatalog = itemCatalog;
         _sqsService = sqsService;
     }
@@ -62,9 +71,9 @@ public class MatchService
     }
 
     /// <summary>
-    /// Updates the players' stashes when a match ends: dead players lose their equipped items, extracted players keep
-    /// theirs and get their backpack items added to their stash. Extracted items that don't fit in a full stash go to
-    /// the player's inbox instead; those are returned by user ID.
+    /// Updates the players' stashes when a match ends, in one transaction: dead players lose their equipped items,
+    /// extracted players keep theirs and get their backpack items added to their stash. Extracted items that don't fit
+    /// in a full stash go to the player's inbox instead; those are returned by user ID.
     /// </summary>
     public async Task<Dictionary<string, List<Item>>> ApplyMatchResultsAsync(IEnumerable<Player> players)
     {
@@ -73,12 +82,23 @@ public class MatchService
             .Where(p => p.State == PlayerState.Dead)
             .Select(p => p.Id)
             .ToList();
-        var extractedItemsByUserId = playerList
-            .Where(p => p.State == PlayerState.Extracted)
-            .ToDictionary(p => p.Id, p => p.Backpack.Items.ToList());
+        var extractedPlayers = playerList.Where(p => p.State == PlayerState.Extracted).ToList();
 
-        var overflowItemsByUserId = await _stashRepository.ApplyMatchResultsAsync(deadUserIds, extractedItemsByUserId);
-        await _inboxService.AddItemsAsync(overflowItemsByUserId);
+        await using var transaction = await _databaseTransactionFactory.BeginAsync();
+        await StashRepository.DeleteEquippedAsync(deadUserIds, transaction);
+
+        var overflowItemsByUserId = new Dictionary<string, List<Item>>();
+        foreach (var player in extractedPlayers)
+        {
+            var overflowItems = await _stashRepository.AddItemsAsync(player.Id, player.Backpack.Items.ToList(), transaction);
+            if (overflowItems.Count > 0)
+            {
+                overflowItemsByUserId[player.Id] = overflowItems;
+            }
+        }
+
+        await _inboxRepository.AddItemsAsync(overflowItemsByUserId, transaction);
+        await transaction.CommitAsync();
         return overflowItemsByUserId;
     }
 

@@ -1,4 +1,5 @@
 using Dapper;
+using ExtractionShooter.Server.Infrastructure;
 using Npgsql;
 
 namespace ExtractionShooter.Server.Services.Stash;
@@ -15,10 +16,12 @@ public class StashRepository
         """;
 
     private readonly NpgsqlDataSource _dataSource;
+    private readonly DatabaseTransactionFactory _databaseTransactionFactory;
 
-    public StashRepository(NpgsqlDataSource dataSource)
+    public StashRepository(NpgsqlDataSource dataSource, DatabaseTransactionFactory databaseTransactionFactory)
     {
         _dataSource = dataSource;
+        _databaseTransactionFactory = databaseTransactionFactory;
     }
 
     public async Task<IReadOnlyList<StashSlot>> GetAllAsync(string userId)
@@ -40,76 +43,98 @@ public class StashRepository
     }
 
     /// <summary>
-    /// Makes <paramref name="equipSlots"/> the player's only equipped slots, in one statement. Changes nothing and
-    /// returns false if the player is on a match ticket (queued or in a match).
+    /// Returns all the user's stash slots and locks them until the transaction ends, so a second loadout change for
+    /// the same user waits here until the first one has finished.
     /// </summary>
-    public async Task<bool> TrySetEquippedAsync(string userId, IEnumerable<int> equipSlots)
+    public static async Task<IReadOnlyList<StashSlot>> GetAndLockAllAsync(string userId, DatabaseTransaction transaction)
     {
-        await using var connection = await _dataSource.OpenConnectionAsync();
-        var updated = await connection.ExecuteAsync(
+        var rows = await transaction.Connection.QueryAsync<StashSlotRow>(
+            $"{SelectStashSlots} WHERE user_id = @UserId ORDER BY slot FOR UPDATE",
+            new { UserId = userId },
+            transaction.NpgsqlTransaction);
+        return rows.Select(r => r.ToStashSlot()).ToList();
+    }
+
+    /// <summary>Equips <paramref name="equipSlot"/> and unequips <paramref name="unequipSlots"/>, in one statement.</summary>
+    public static async Task SetEquippedAsync(string userId, int equipSlot, IEnumerable<int> unequipSlots, DatabaseTransaction transaction)
+    {
+        await transaction.Connection.ExecuteAsync(
             """
             UPDATE stash_slots
-            SET is_equipped = (slot = ANY(@EquipSlots))
-            WHERE user_id = @UserId
-              AND NOT EXISTS (SELECT 1 FROM match_ticket_players WHERE user_id = @UserId)
+            SET is_equipped = (slot = @EquipSlot)
+            WHERE user_id = @UserId AND (slot = @EquipSlot OR slot = ANY(@UnequipSlots))
             """,
-            new { UserId = userId, EquipSlots = equipSlots.ToArray() });
-        return updated > 0;
+            new { UserId = userId, EquipSlot = equipSlot, UnequipSlots = unequipSlots.ToArray() },
+            transaction.NpgsqlTransaction);
+    }
+
+    /// <summary>Deletes the users' equipped items (they died in a match).</summary>
+    public static async Task DeleteEquippedAsync(IEnumerable<string> userIds, DatabaseTransaction transaction)
+    {
+        await transaction.Connection.ExecuteAsync(
+            "DELETE FROM stash_slots WHERE user_id = ANY(@UserIds) AND is_equipped",
+            new { UserIds = userIds.ToArray() },
+            transaction.NpgsqlTransaction);
+    }
+
+    public static async Task<int> GetFreeSlotCountAsync(string userId, DatabaseTransaction transaction)
+    {
+        var usedSlotCount = await transaction.Connection.ExecuteScalarAsync<int>(
+            "SELECT count(*) FROM stash_slots WHERE user_id = @UserId",
+            new { UserId = userId },
+            transaction.NpgsqlTransaction);
+        return StashCapacity - usedSlotCount;
     }
 
     /// <summary>
-    /// Applies a finished match in one transaction: dead players lose their equipped items, and extracted players'
-    /// items are added as new rows in their lowest free slots. Returns the items that didn't fit because the
-    /// stash is full, by user ID (only users with overflow are included).
+    /// Puts the items, in order, into the user's lowest free slots (unequipped) until the stash is full, and returns
+    /// the items that didn't fit. Finding the free slots and inserting happen in one transaction: the one given, or a
+    /// new one if none is given.
     /// </summary>
-    public async Task<Dictionary<string, List<Item>>> ApplyMatchResultsAsync(IReadOnlyCollection<string> deadUserIds, IReadOnlyDictionary<string, List<Item>> extractedItemsByUserId)
+    public async Task<List<Item>> AddItemsAsync(string userId, IReadOnlyList<Item> items, DatabaseTransaction? transaction = null)
     {
-        await using var connection = await _dataSource.OpenConnectionAsync();
-        await using var transaction = await connection.BeginTransactionAsync();
-
-        await connection.ExecuteAsync(
-            "DELETE FROM stash_slots WHERE user_id = ANY(@UserIds) AND is_equipped",
-            new { UserIds = deadUserIds.ToArray() },
-            transaction);
-
-        var overflowItemsByUserId = new Dictionary<string, List<Item>>();
-        foreach (var (userId, items) in extractedItemsByUserId)
+        if (transaction is not null)
         {
-            if (items.Count == 0)
-            {
-                continue;
-            }
-
-            var usedSlots = (await connection.QueryAsync<int>(
-                "SELECT slot FROM stash_slots WHERE user_id = @UserId",
-                new { UserId = userId },
-                transaction)).ToHashSet();
-            var freeSlots = Enumerable.Range(0, StashCapacity).Where(s => !usedSlots.Contains(s)).ToList();
-            if (items.Count > freeSlots.Count)
-            {
-                overflowItemsByUserId[userId] = items.Skip(freeSlots.Count).ToList();
-            }
-
-            var rows = items.Zip(freeSlots, (item, slot) => new
-            {
-                UserId = userId,
-                Slot = slot,
-                ItemInstanceId = item.InstanceId,
-                ItemConfigId = item.ConfigId
-            });
-
-            // Dapper runs the insert once per row.
-            await connection.ExecuteAsync(
-                """
-                INSERT INTO stash_slots (user_id, slot, item_instance_id, item_config_id)
-                VALUES (@UserId, @Slot, @ItemInstanceId, @ItemConfigId)
-                """,
-                rows,
-                transaction);
+            return await AddItemsInTransactionAsync(userId, items, transaction);
         }
 
-        await transaction.CommitAsync();
-        return overflowItemsByUserId;
+        await using var ownTransaction = await _databaseTransactionFactory.BeginAsync();
+        var overflowItems = await AddItemsInTransactionAsync(userId, items, ownTransaction);
+        await ownTransaction.CommitAsync();
+        return overflowItems;
+    }
+
+    private static async Task<List<Item>> AddItemsInTransactionAsync(string userId, IReadOnlyList<Item> items, DatabaseTransaction transaction)
+    {
+        if (items.Count == 0)
+        {
+            return [];
+        }
+
+        var usedSlots = (await transaction.Connection.QueryAsync<int>(
+            "SELECT slot FROM stash_slots WHERE user_id = @UserId",
+            new { UserId = userId },
+            transaction.NpgsqlTransaction)).ToHashSet();
+        var freeSlots = Enumerable.Range(0, StashCapacity).Where(s => !usedSlots.Contains(s)).ToList();
+
+        var rows = items.Zip(freeSlots, (item, slot) => new
+        {
+            UserId = userId,
+            Slot = slot,
+            ItemInstanceId = item.InstanceId,
+            ItemConfigId = item.ConfigId
+        });
+
+        // Dapper runs the insert once per row.
+        await transaction.Connection.ExecuteAsync(
+            """
+            INSERT INTO stash_slots (user_id, slot, item_instance_id, item_config_id)
+            VALUES (@UserId, @Slot, @ItemInstanceId, @ItemConfigId)
+            """,
+            rows,
+            transaction.NpgsqlTransaction);
+
+        return items.Skip(freeSlots.Count).ToList();
     }
 
     private class StashSlotRow
