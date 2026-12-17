@@ -88,15 +88,14 @@ public class MatchSimulator
             _logger.LogInformation("[{MatchId}] Stashes updated", _matchId);
             foreach (var (userId, items) in overflowItemsByUserId)
             {
-                // Lost for now; these will go to the player's inbox once that exists.
-                _logger.LogWarning(
-                    "[{MatchId}] Player {PlayerId}'s stash is full, {ItemCount} extracted items didn't fit: {Items}",
+                _logger.LogInformation(
+                    "[{MatchId}] Player {PlayerId}'s stash is full, {ItemCount} extracted items sent to their inbox: {Items}",
                     _matchId, userId, items.Count, string.Join(", ", items.Select(i => i.ConfigId)));
             }
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "[{MatchId}] Failed to update stashes with the match results", _matchId);
+            _logger.LogError(ex, "[{MatchId}] Failed to apply the match results to stashes and inboxes", _matchId);
         }
     }
 

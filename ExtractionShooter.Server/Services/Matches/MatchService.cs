@@ -1,3 +1,4 @@
+using ExtractionShooter.Server.Services.Inbox;
 using ExtractionShooter.Server.Services.Sqs;
 using ExtractionShooter.Server.Services.Stash;
 
@@ -14,13 +15,15 @@ public class MatchService
     private static readonly TimeSpan StaleMatchedTicketAge = TimeSpan.FromMinutes(2);
     private readonly MatchRepository _matchRepository;
     private readonly StashRepository _stashRepository;
+    private readonly InboxService _inboxService;
     private readonly ItemCatalog _itemCatalog;
     private readonly SqsService _sqsService;
 
-    public MatchService(MatchRepository matchRepository, StashRepository stashRepository, ItemCatalog itemCatalog, SqsService sqsService)
+    public MatchService(MatchRepository matchRepository, StashRepository stashRepository, InboxService inboxService, ItemCatalog itemCatalog, SqsService sqsService)
     {
         _matchRepository = matchRepository;
         _stashRepository = stashRepository;
+        _inboxService = inboxService;
         _itemCatalog = itemCatalog;
         _sqsService = sqsService;
     }
@@ -60,8 +63,8 @@ public class MatchService
 
     /// <summary>
     /// Updates the players' stashes when a match ends: dead players lose their equipped items, extracted players keep
-    /// theirs and get their backpack items added to their stash. Returns the extracted items that didn't fit in a full
-    /// stash, by user ID.
+    /// theirs and get their backpack items added to their stash. Extracted items that don't fit in a full stash go to
+    /// the player's inbox instead; those are returned by user ID.
     /// </summary>
     public async Task<Dictionary<string, List<Item>>> ApplyMatchResultsAsync(IEnumerable<Player> players)
     {
@@ -74,8 +77,9 @@ public class MatchService
             .Where(p => p.State == PlayerState.Extracted)
             .ToDictionary(p => p.Id, p => p.Backpack.Items.ToList());
 
-        // TODO: send the overflow items to the player's inbox so they can be claimed into the stash later.
-        return await _stashRepository.ApplyMatchResultsAsync(deadUserIds, extractedItemsByUserId);
+        var overflowItemsByUserId = await _stashRepository.ApplyMatchResultsAsync(deadUserIds, extractedItemsByUserId);
+        await _inboxService.AddItemsAsync(overflowItemsByUserId);
+        return overflowItemsByUserId;
     }
 
     public async Task ProcessLongestQueuedTicketsAsync(int batchSize, CancellationToken stoppingToken)

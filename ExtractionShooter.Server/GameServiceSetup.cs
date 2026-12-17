@@ -1,5 +1,6 @@
 using Amazon.Runtime;
 using Amazon.SQS;
+using ExtractionShooter.Server.Services.Inbox;
 using ExtractionShooter.Server.Services.Matches;
 using ExtractionShooter.Server.Services.Sqs;
 using ExtractionShooter.Server.Services.Stash;
@@ -29,6 +30,8 @@ public static class GameServiceSetup
         services.AddSingleton<ItemCatalog>();
         services.AddSingleton<StashService>();
         services.AddSingleton<StashRepository>();
+        services.AddSingleton<InboxService>();
+        services.AddSingleton<InboxRepository>();
         services.AddSingleton<MatchService>();
         services.AddSingleton<MatchRepository>();
     }

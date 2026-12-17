@@ -32,3 +32,12 @@ CREATE TABLE match_ticket_players (
 );
 
 CREATE INDEX match_ticket_players_ticket_idx ON match_ticket_players (ticket_id);
+
+-- Items waiting to be claimed into the stash, e.g. extracted items that didn't fit in a full stash. Uncapped.
+CREATE TABLE inbox_items (
+    item_instance_id uuid PRIMARY KEY,
+    user_id          text NOT NULL,
+    item_config_id   text NOT NULL
+);
+
+CREATE INDEX inbox_items_user_idx ON inbox_items (user_id);
