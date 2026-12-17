@@ -21,13 +21,13 @@ public class StashRepository
         _dataSource = dataSource;
     }
 
-    public async Task<StashSlot?> GetAsync(string userId, int slot)
+    public async Task<IReadOnlyList<StashSlot>> GetAllAsync(string userId)
     {
         await using var connection = await _dataSource.OpenConnectionAsync();
-        var row = await connection.QuerySingleOrDefaultAsync<StashSlotRow>(
-            $"{SelectStashSlots} WHERE user_id = @UserId AND slot = @Slot",
-            new { UserId = userId, Slot = slot });
-        return row?.ToStashSlot();
+        var rows = await connection.QueryAsync<StashSlotRow>(
+            $"{SelectStashSlots} WHERE user_id = @UserId ORDER BY slot",
+            new { UserId = userId });
+        return rows.Select(r => r.ToStashSlot()).ToList();
     }
 
     public async Task<IReadOnlyList<StashSlot>> GetEquippedAsync(IEnumerable<string> userIds)
@@ -40,20 +40,20 @@ public class StashRepository
     }
 
     /// <summary>
-    /// Equips <paramref name="equipSlot"/> and unequips <paramref name="unequipSlots"/> in one statement. Changes
-    /// nothing and returns false if the player is on a match ticket (queued or in a match).
+    /// Makes <paramref name="equipSlots"/> the player's only equipped slots, in one statement. Changes nothing and
+    /// returns false if the player is on a match ticket (queued or in a match).
     /// </summary>
-    public async Task<bool> TrySetEquippedAsync(string userId, int equipSlot, IEnumerable<int> unequipSlots)
+    public async Task<bool> TrySetEquippedAsync(string userId, IEnumerable<int> equipSlots)
     {
         await using var connection = await _dataSource.OpenConnectionAsync();
         var updated = await connection.ExecuteAsync(
             """
             UPDATE stash_slots
-            SET is_equipped = (slot = @EquipSlot)
-            WHERE user_id = @UserId AND (slot = @EquipSlot OR slot = ANY(@UnequipSlots))
+            SET is_equipped = (slot = ANY(@EquipSlots))
+            WHERE user_id = @UserId
               AND NOT EXISTS (SELECT 1 FROM match_ticket_players WHERE user_id = @UserId)
             """,
-            new { UserId = userId, EquipSlot = equipSlot, UnequipSlots = unequipSlots.ToArray() });
+            new { UserId = userId, EquipSlots = equipSlots.ToArray() });
         return updated > 0;
     }
 

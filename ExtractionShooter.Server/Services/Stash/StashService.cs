@@ -1,5 +1,3 @@
-using ExtractionShooter.Server.Errors;
-
 namespace ExtractionShooter.Server.Services.Stash;
 
 public class StashService
@@ -19,21 +17,29 @@ public class StashService
     }
 
     /// <summary>
-    /// Equips the item in the slot. Returns false if the player is queued or in a match, where their loadout is locked
-    /// until the GameHost deletes their ticket at match end.
+    /// Equips the highest gear score item the player has for each slot type (primary_weapon, armor, ...) and unequips
+    /// everything else. Slot types with no items in the stash are left empty. Returns false if the player is queued or
+    /// in a match, where their loadout is locked until the GameHost deletes their ticket at match end.
     /// </summary>
-    public async Task<bool> EquipAsync(string userId, int slot)
+    public async Task<bool> EquipBestAsync(string userId)
     {
-        var stashSlot = await _stashRepository.GetAsync(userId, slot) ?? throw new ServiceException();
-        var loadoutSlot = _itemCatalog.Get(stashSlot.Item.ConfigId).Slot;
+        var stashSlots = await _stashRepository.GetAllAsync(userId);
+        if (stashSlots.Count == 0)
+        {
+            return true; // nothing to equip
+        }
 
-        // Only one item per loadout slot (primary_weapon, armor, ...): unequip whatever is already in it.
-        var equipped = await _stashRepository.GetEquippedAsync([userId]);
-        var slotsToUnequip = equipped
-            .Where(s => s.Slot != slot && _itemCatalog.Get(s.Item.ConfigId).Slot == loadoutSlot)
-            .Select(s => s.Slot);
+        // On a gear score tie, keep whichever is already equipped, then the lowest slot number.
+        var bestSlots = stashSlots
+            .GroupBy(s => _itemCatalog.Get(s.Item.ConfigId).Slot)
+            .Select(slotType => slotType
+                .OrderByDescending(s => _itemCatalog.Get(s.Item.ConfigId).GearScore)
+                .ThenByDescending(s => s.IsEquipped)
+                .ThenBy(s => s.Slot)
+                .First()
+                .Slot);
 
-        return await _stashRepository.TrySetEquippedAsync(userId, slot, slotsToUnequip);
+        return await _stashRepository.TrySetEquippedAsync(userId, bestSlots);
     }
 
 
