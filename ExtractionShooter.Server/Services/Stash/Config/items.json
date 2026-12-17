@@ -1,0 +1,208 @@
+{
+  "items": [
+    {
+      "id": "wpn_pri_rust_smg",
+      "name": "Scrapyard Submachine Gun",
+      "slot": "primary_weapon",
+      "rarity": "common",
+      "gear_score": 80,
+      "spawn_chance_pct": 13.75
+    },
+    {
+      "id": "wpn_pri_carbine_mk1",
+      "name": "Frontier 5.56 Carbine",
+      "slot": "primary_weapon",
+      "rarity": "uncommon",
+      "gear_score": 160,
+      "spawn_chance_pct": 6.75
+    },
+    {
+      "id": "wpn_pri_vanguard_ar",
+      "name": "Vanguard Tactical Rifle",
+      "slot": "primary_weapon",
+      "rarity": "rare",
+      "gear_score": 280,
+      "spawn_chance_pct": 3.25
+    },
+    {
+      "id": "wpn_pri_valkyrie_dmr",
+      "name": "Valkyrie Precision DMR",
+      "slot": "primary_weapon",
+      "rarity": "epic",
+      "gear_score": 420,
+      "spawn_chance_pct": 1.0
+    },
+    {
+      "id": "wpn_pri_aegis_railgun",
+      "name": "Aegis Prototype Rail-Lance",
+      "slot": "primary_weapon",
+      "rarity": "legendary",
+      "gear_score": 600,
+      "spawn_chance_pct": 0.25
+    },
+
+    {
+      "id": "wpn_sec_9mm_pistol",
+      "name": "Service 9mm Sidearm",
+      "slot": "secondary_weapon",
+      "rarity": "common",
+      "gear_score": 40,
+      "spawn_chance_pct": 13.75
+    },
+    {
+      "id": "wpn_sec_sawnoff",
+      "name": "Breacher Sawed-Off",
+      "slot": "secondary_weapon",
+      "rarity": "uncommon",
+      "gear_score": 95,
+      "spawn_chance_pct": 6.75
+    },
+    {
+      "id": "wpn_sec_viper_auto",
+      "name": "Viper Machine Pistol",
+      "slot": "secondary_weapon",
+      "rarity": "rare",
+      "gear_score": 170,
+      "spawn_chance_pct": 3.25
+    },
+    {
+      "id": "wpn_sec_magnum_hc",
+      "name": "Kodiak .50 Hand Cannon",
+      "slot": "secondary_weapon",
+      "rarity": "epic",
+      "gear_score": 260,
+      "spawn_chance_pct": 1.0
+    },
+    {
+      "id": "wpn_sec_arc_blaster",
+      "name": "Solstice Arc Sidearm",
+      "slot": "secondary_weapon",
+      "rarity": "legendary",
+      "gear_score": 380,
+      "spawn_chance_pct": 0.25
+    },
+
+    {
+      "id": "arm_padded_vest",
+      "name": "Patched Canvas Rig",
+      "slot": "armor",
+      "rarity": "common",
+      "gear_score": 70,
+      "spawn_chance_pct": 13.75
+    },
+    {
+      "id": "arm_kevlar_carrier",
+      "name": "Militia Kevlar Carrier",
+      "slot": "armor",
+      "rarity": "uncommon",
+      "gear_score": 150,
+      "spawn_chance_pct": 6.75
+    },
+    {
+      "id": "arm_ceramic_plate",
+      "name": "Bastion Ceramic Plate Vest",
+      "slot": "armor",
+      "rarity": "rare",
+      "gear_score": 260,
+      "spawn_chance_pct": 3.25
+    },
+    {
+      "id": "arm_composite_suit",
+      "name": "Spectre Composite Cuirass",
+      "slot": "armor",
+      "rarity": "epic",
+      "gear_score": 400,
+      "spawn_chance_pct": 1.0
+    },
+    {
+      "id": "arm_titan_exorig",
+      "name": "Titan Reactive Exo-Rig",
+      "slot": "armor",
+      "rarity": "legendary",
+      "gear_score": 560,
+      "spawn_chance_pct": 0.25
+    },
+
+    {
+      "id": "hlm_steel_pot",
+      "name": "Surplus Steel Helmet",
+      "slot": "helmet",
+      "rarity": "common",
+      "gear_score": 50,
+      "spawn_chance_pct": 13.75
+    },
+    {
+      "id": "hlm_riot_visor",
+      "name": "Enforcer Riot Visor",
+      "slot": "helmet",
+      "rarity": "uncommon",
+      "gear_score": 110,
+      "spawn_chance_pct": 6.75
+    },
+    {
+      "id": "hlm_ballistic_ops",
+      "name": "Ops-Core Ballistic Shell",
+      "slot": "helmet",
+      "rarity": "rare",
+      "gear_score": 200,
+      "spawn_chance_pct": 3.25
+    },
+    {
+      "id": "hlm_recon_hud",
+      "name": "Nightfall Thermal Cowl",
+      "slot": "helmet",
+      "rarity": "epic",
+      "gear_score": 310,
+      "spawn_chance_pct": 1.0
+    },
+    {
+      "id": "hlm_valkyrie_crown",
+      "name": "Aegis Neural-Link Helm",
+      "slot": "helmet",
+      "rarity": "legendary",
+      "gear_score": 440,
+      "spawn_chance_pct": 0.25
+    },
+
+    {
+      "id": "wpn_pri_iron_carbine",
+      "name": "Ironclad Trench Carbine",
+      "slot": "primary_weapon",
+      "rarity": "common",
+      "gear_score": 85,
+      "spawn_chance_pct": 13.75
+    },
+    {
+      "id": "wpn_sec_flint_revolver",
+      "name": "Marshal Six-Shooter",
+      "slot": "secondary_weapon",
+      "rarity": "uncommon",
+      "gear_score": 100,
+      "spawn_chance_pct": 6.75
+    },
+    {
+      "id": "arm_warden_vest",
+      "name": "Warden Flak Jacket",
+      "slot": "armor",
+      "rarity": "rare",
+      "gear_score": 270,
+      "spawn_chance_pct": 3.25
+    },
+    {
+      "id": "hlm_aegis_halo",
+      "name": "Vanguard Arc Visor",
+      "slot": "helmet",
+      "rarity": "epic",
+      "gear_score": 320,
+      "spawn_chance_pct": 1.0
+    },
+    {
+      "id": "wpn_pri_omega_pulse",
+      "name": "Omega Plasma Repeater",
+      "slot": "primary_weapon",
+      "rarity": "legendary",
+      "gear_score": 620,
+      "spawn_chance_pct": 0.25
+    }
+  ]
+}

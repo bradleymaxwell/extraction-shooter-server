@@ -17,13 +17,13 @@ public class CreateMatchMessageConsumer : BackgroundService
     private static readonly TimeSpan ErrorBackoff = TimeSpan.FromSeconds(5);
 
     private readonly SqsService _sqsService;
-    private readonly MatchHost _matchHost;
+    private readonly IServiceProvider _serviceProvider;
     private readonly ILogger<CreateMatchMessageConsumer> _logger;
 
-    public CreateMatchMessageConsumer(SqsService sqsService, MatchHost matchHost, ILogger<CreateMatchMessageConsumer> logger)
+    public CreateMatchMessageConsumer(SqsService sqsService, IServiceProvider serviceProvider, ILogger<CreateMatchMessageConsumer> logger)
     {
         _sqsService = sqsService;
-        _matchHost = matchHost;
+        _serviceProvider = serviceProvider;
         _logger = logger;
     }
 
@@ -64,8 +64,10 @@ public class CreateMatchMessageConsumer : BackgroundService
     {
         try
         {
-            // Fire and forget: the simulation runs in the background while we keep consuming.
-            _ = Task.Run(() => _matchHost.RunMatchSimulationAsync(message.Body), stoppingToken);
+            var teams = GetTeamsFrom(message.Body);
+            // MatchSimulator is transient, so each match gets its own instance and state.
+            var simulator = _serviceProvider.GetRequiredService<MatchSimulator>();
+            _ = Task.Run(() => simulator.PlayAsync(message.Body.MatchId, teams), stoppingToken);
             await _sqsService.DeleteMessageAsync(message.QueueName, message.ReceiptHandle, stoppingToken);
         }
         catch (Exception ex) when (ex is not OperationCanceledException || !stoppingToken.IsCancellationRequested)
@@ -74,5 +76,28 @@ public class CreateMatchMessageConsumer : BackgroundService
             // then moves to the dead-letter queue if it keeps failing.
             _logger.LogError(ex, "Failed to start match {MatchId} from message {MessageId}", message.Body.MatchId, message.MessageId);
         }
+    }
+
+    private static IDictionary<Guid, List<Player>> GetTeamsFrom(CreateMatchMessage message)
+    {
+        var teams = new Dictionary<Guid, List<Player>>();
+        foreach (var team in message.Teams)
+        {
+            var players = new List<Player>();
+            foreach (var userId in team.UserIds)
+            {
+                var player = new Player
+                {
+                    Id = userId,
+                    TeamId = team.TicketId
+                };
+
+                players.Add(player);
+            }
+            
+            teams.Add(team.TicketId, players);
+        }
+
+        return teams;
     }
 }

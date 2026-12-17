@@ -1,6 +1,6 @@
 using ExtractionShooter.Server.Services.Matches;
 
-namespace ExtractionShooter.Server.Worker.Workers;
+namespace ExtractionShooter.Server.Api.Workers;
 
 public class MatchQueueWorker : BackgroundService
 {

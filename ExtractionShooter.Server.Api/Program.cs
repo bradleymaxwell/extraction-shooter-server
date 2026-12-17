@@ -1,4 +1,5 @@
 using ExtractionShooter.Server;
+using ExtractionShooter.Server.Api.Workers;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -9,6 +10,7 @@ builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 builder.Services.AddGameServices(builder.Configuration);
+builder.Services.AddHostedService<MatchQueueWorker>();
 
 var app = builder.Build();
 
