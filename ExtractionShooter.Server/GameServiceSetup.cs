@@ -5,6 +5,7 @@ using ExtractionShooter.Server.Services.Inbox;
 using ExtractionShooter.Server.Services.Matches;
 using ExtractionShooter.Server.Services.Sqs;
 using ExtractionShooter.Server.Services.Stash;
+using ExtractionShooter.Server.Services.Users;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
@@ -37,6 +38,7 @@ public static class GameServiceSetup
         services.AddSingleton<InboxRepository>();
         services.AddSingleton<MatchService>();
         services.AddSingleton<MatchRepository>();
+        services.AddSingleton<UserService>();
     }
 
     /// <summary>

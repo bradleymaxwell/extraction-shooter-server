@@ -87,24 +87,24 @@ public class StashRepository
     }
 
     /// <summary>
-    /// Puts the items, in order, into the user's lowest free slots (unequipped) until the stash is full, and returns
-    /// the items that didn't fit. Finding the free slots and inserting happen in one transaction: the one given, or a
-    /// new one if none is given.
+    /// Puts the items, in order, into the user's lowest free slots until the stash is full, and returns the items that
+    /// didn't fit. They go in unequipped unless <paramref name="equipped"/> is set. Finding the free slots and inserting
+    /// happen in one transaction: the one given, or a new one if none is given.
     /// </summary>
-    public async Task<List<Item>> AddItemsAsync(string userId, IReadOnlyList<Item> items, DatabaseTransaction? transaction = null)
+    public async Task<List<Item>> AddItemsAsync(string userId, IReadOnlyList<Item> items, DatabaseTransaction? transaction = null, bool equipped = false)
     {
         if (transaction is not null)
         {
-            return await AddItemsInTransactionAsync(userId, items, transaction);
+            return await AddItemsInTransactionAsync(userId, items, equipped, transaction);
         }
 
         await using var ownTransaction = await _databaseTransactionFactory.BeginAsync();
-        var overflowItems = await AddItemsInTransactionAsync(userId, items, ownTransaction);
+        var overflowItems = await AddItemsInTransactionAsync(userId, items, equipped, ownTransaction);
         await ownTransaction.CommitAsync();
         return overflowItems;
     }
 
-    private static async Task<List<Item>> AddItemsInTransactionAsync(string userId, IReadOnlyList<Item> items, DatabaseTransaction transaction)
+    private static async Task<List<Item>> AddItemsInTransactionAsync(string userId, IReadOnlyList<Item> items, bool equipped, DatabaseTransaction transaction)
     {
         if (items.Count == 0)
         {
@@ -122,14 +122,15 @@ public class StashRepository
             UserId = userId,
             Slot = slot,
             ItemInstanceId = item.InstanceId,
-            ItemConfigId = item.ConfigId
+            ItemConfigId = item.ConfigId,
+            IsEquipped = equipped
         });
 
         // Dapper runs the insert once per row.
         await transaction.Connection.ExecuteAsync(
             """
-            INSERT INTO stash_slots (user_id, slot, item_instance_id, item_config_id)
-            VALUES (@UserId, @Slot, @ItemInstanceId, @ItemConfigId)
+            INSERT INTO stash_slots (user_id, slot, item_instance_id, item_config_id, is_equipped)
+            VALUES (@UserId, @Slot, @ItemInstanceId, @ItemConfigId, @IsEquipped)
             """,
             rows,
             transaction.NpgsqlTransaction);

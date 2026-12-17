@@ -7,7 +7,12 @@ public class ItemCatalog
 {
     private const string ResourceName = "items.json";
     public IReadOnlyList<ItemConfig> All { get; }
+
+    /// <summary>The slot types items can go in (primary_weapon, armor, ...); a full loadout has one item of each.</summary>
+    public IReadOnlyList<string> SlotTypes { get; }
+
     private readonly Dictionary<string, ItemConfig> _itemsById;
+    private readonly ILookup<(string Slot, string Rarity), ItemConfig> _itemsBySlotAndRarity;
     private readonly double _totalSpawnWeight;
 
     public ItemCatalog()
@@ -19,11 +24,16 @@ public class ItemCatalog
             ?? throw new InvalidOperationException($"'{ResourceName}' is empty.");
 
         All = file.Items;
+        SlotTypes = file.Items.Select(i => i.Slot).Distinct().ToList();
         _itemsById = file.Items.ToDictionary(i => i.Id);
+        _itemsBySlotAndRarity = file.Items.ToLookup(i => (i.Slot, i.Rarity));
         _totalSpawnWeight = file.Items.Sum(i => i.SpawnChancePercentage);
     }
 
     public ItemConfig Get(string itemId) => _itemsById[itemId];
+
+    /// <summary>All items for the slot type with the given rarity; empty if there are none.</summary>
+    public IReadOnlyList<ItemConfig> GetBySlotAndRarity(string slot, string rarity) => _itemsBySlotAndRarity[(slot, rarity)].ToList();
 
     /// <summary>Picks a random item, weighted by each item's spawn chance.</summary>
     public ItemConfig RollSpawn(Random random)
