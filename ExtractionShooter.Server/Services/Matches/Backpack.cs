@@ -1,6 +1,6 @@
 using ExtractionShooter.Server.Services.Stash;
 
-namespace ExtractionShooter.Server.GameHost.Matches;
+namespace ExtractionShooter.Server.Services.Matches;
 
 public class Backpack
 {

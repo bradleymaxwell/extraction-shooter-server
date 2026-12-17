@@ -32,16 +32,18 @@ public class MatchSimulator
 
     private readonly ItemCatalog _itemCatalog;
     private readonly MatchRepository _matchRepository;
+    private readonly MatchService _matchService;
     private readonly ILogger<MatchSimulator> _logger;
     private readonly Random _random = new();
     private readonly Dictionary<int, List<Action>> _scheduledEventsByTick = new();
     private Guid _matchId;
     private IDictionary<Guid, List<Player>> _teams = new Dictionary<Guid, List<Player>>();
 
-    public MatchSimulator(ItemCatalog itemCatalog, MatchRepository matchRepository, ILogger<MatchSimulator> logger)
+    public MatchSimulator(ItemCatalog itemCatalog, MatchRepository matchRepository, MatchService matchService, ILogger<MatchSimulator> logger)
     {
         _itemCatalog = itemCatalog;
         _matchRepository = matchRepository;
+        _matchService = matchService;
         _logger = logger;
     }
 
@@ -63,6 +65,7 @@ public class MatchSimulator
             }
 
             _logger.LogInformation("[{MatchId}] Match finished", _matchId);
+            await ApplyMatchResultsAsync();
         }
         catch (Exception ex)
         {
@@ -72,6 +75,27 @@ public class MatchSimulator
         finally
         {
             await DeleteTicketsAsync();
+        }
+    }
+
+    /// <summary>Updates the players' stashes. Only runs if the match finished, so a crashed match changes nothing.</summary>
+    private async Task ApplyMatchResultsAsync()
+    {
+        try
+        {
+            var overflowItemsByUserId = await _matchService.ApplyMatchResultsAsync(AllPlayers);
+            _logger.LogInformation("[{MatchId}] Stashes updated", _matchId);
+            foreach (var (userId, items) in overflowItemsByUserId)
+            {
+                // Lost for now; these will go to the player's inbox once that exists.
+                _logger.LogWarning(
+                    "[{MatchId}] Player {PlayerId}'s stash is full, {ItemCount} extracted items didn't fit: {Items}",
+                    _matchId, userId, items.Count, string.Join(", ", items.Select(i => i.ConfigId)));
+            }
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "[{MatchId}] Failed to update stashes with the match results", _matchId);
         }
     }
 

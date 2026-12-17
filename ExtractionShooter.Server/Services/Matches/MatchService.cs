@@ -47,6 +47,26 @@ public class MatchService
         return await _matchRepository.DeleteStaleMatchedTicketsAsync(StaleMatchedTicketAge);
     }
 
+    /// <summary>
+    /// Updates the players' stashes when a match ends: dead players lose their equipped items, extracted players keep
+    /// theirs and get their backpack items added to their stash. Returns the extracted items that didn't fit in a full
+    /// stash, by user ID.
+    /// </summary>
+    public async Task<Dictionary<string, List<Item>>> ApplyMatchResultsAsync(IEnumerable<Player> players)
+    {
+        var playerList = players.ToList();
+        var deadUserIds = playerList
+            .Where(p => p.State == PlayerState.Dead)
+            .Select(p => p.Id)
+            .ToList();
+        var extractedItemsByUserId = playerList
+            .Where(p => p.State == PlayerState.Extracted)
+            .ToDictionary(p => p.Id, p => p.Backpack.Items.ToList());
+
+        // TODO: send the overflow items to the player's inbox so they can be claimed into the stash later.
+        return await _stashRepository.ApplyMatchResultsAsync(deadUserIds, extractedItemsByUserId);
+    }
+
     public async Task ProcessLongestQueuedTicketsAsync(int batchSize, CancellationToken stoppingToken)
     {
         // Only one API instance processes the queue per tick; the rest skip it. Released when this method returns.

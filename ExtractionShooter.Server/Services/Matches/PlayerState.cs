@@ -1,4 +1,4 @@
-namespace ExtractionShooter.Server.GameHost.Matches;
+namespace ExtractionShooter.Server.Services.Matches;
 
 public enum PlayerState
 {
