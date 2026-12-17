@@ -11,6 +11,7 @@ builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 builder.Services.AddGameServices(builder.Configuration);
 builder.Services.AddHostedService<MatchQueueWorker>();
+builder.Services.AddHostedService<StaleTicketCleanupWorker>();
 
 var app = builder.Build();
 

@@ -5,10 +5,12 @@ namespace ExtractionShooter.Server.Services.Stash;
 public class StashService
 {
     private readonly StashRepository _stashRepository;
+    private readonly ItemCatalog _itemCatalog;
     
-    public StashService(StashRepository stashRepository)
+    public StashService(StashRepository stashRepository, ItemCatalog itemCatalog)
     {
         _stashRepository = stashRepository;
+        _itemCatalog = itemCatalog;
     }
 
     public async Task<object?> InsureAsync()
@@ -19,14 +21,16 @@ public class StashService
     public async Task EquipAsync(string userId, int slot)
     {
         // TODO: lock equips until processing has finished
-        var slotDocument = await _stashRepository.GetAsync(userId, slot);
-        if (slotDocument is null || string.IsNullOrWhiteSpace(slotDocument.ItemId))
-        {
-            throw new ServiceException();
-        }
-        
-        // TODO: try get the config of the item, and get the loadout slot type for the item then equip
-        await _stashRepository.EquipAsync(userId, slotDocument.ItemId, LoadoutSlotType.PrimaryWeapon);
+        var stashSlot = await _stashRepository.GetAsync(userId, slot) ?? throw new ServiceException();
+        var loadoutSlot = _itemCatalog.Get(stashSlot.Item.ConfigId).Slot;
+
+        // Only one item per loadout slot (primary_weapon, armor, ...): unequip whatever is already in it.
+        var equipped = await _stashRepository.GetEquippedAsync([userId]);
+        var slotsToUnequip = equipped
+            .Where(s => s.Slot != slot && _itemCatalog.Get(s.Item.ConfigId).Slot == loadoutSlot)
+            .Select(s => s.Slot);
+
+        await _stashRepository.SetEquippedAsync(userId, slot, slotsToUnequip);
     }
 
 

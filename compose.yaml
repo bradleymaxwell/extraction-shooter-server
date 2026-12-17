@@ -1,14 +1,14 @@
 services:
-  redis:
-    image: redis:latest
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: extraction_shooter
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
     ports:
-      - "6379:6379"
-
-  dynamodb-local:
-    image: amazon/dynamodb-local:latest
-    ports:
-      - "8000:8000"
-    command: "-jar DynamoDBLocal.jar -sharedDb"
+      - "5432:5432"
+    volumes:
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql
 
   elasticmq:
     image: softwaremill/elasticmq-native:latest

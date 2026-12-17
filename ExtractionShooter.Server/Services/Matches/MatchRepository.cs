@@ -1,68 +1,135 @@
+using Dapper;
 using ExtractionShooter.Server.Infrastructure;
-using ExtractionShooter.Server.Services.Stash;
-using Newtonsoft.Json;
+using Npgsql;
 
 namespace ExtractionShooter.Server.Services.Matches;
 
 public class MatchRepository
 {
-    private static string GetTicketsHashKey(string mapId) => $"match_tickets:{mapId}";
-    private static string GetTimeSortedSetKey(string mapId) => $"match_queue:time:{mapId}";
-    private static string GetScoreSortedSetKey(string mapId) => $"match_queue:score:{mapId}";
-    private readonly DynamoRepository _dynamoRepository;
-    private readonly RedisRepository _redisRepository;
+    // Advisory lock key for processing the match queue; any fixed number that nothing else uses.
+    private const long QueueProcessingLockKey = 7_301_001;
 
-    public MatchRepository(DynamoRepository dynamoRepository, RedisRepository redisRepository)
+    private const string SelectTickets = """
+        SELECT t.id AS Id, t.map_id AS MapId, t.joined_at AS JoinedAt, t.loadout_score AS LoadoutScore,
+               array_agg(p.user_id) AS UserIds
+        FROM match_tickets t
+        JOIN match_ticket_players p ON p.ticket_id = t.id
+        """;
+
+    private readonly NpgsqlDataSource _dataSource;
+
+    public MatchRepository(NpgsqlDataSource dataSource)
     {
-        _dynamoRepository = dynamoRepository;
-        _redisRepository = redisRepository;
+        _dataSource = dataSource;
     }
 
-    public async Task<IList<LoadoutDocument>> GetLoadoutsAsync(HashSet<string> userIds)
+    /// <summary>
+    /// Adds the ticket and its players. Returns false if any player is already on a ticket (queued or in a match),
+    /// which the match_ticket_players primary key enforces.
+    /// </summary>
+    public async Task<bool> TryAddTicketToQueueAsync(MatchQueueTicket ticket)
     {
-        return await _dynamoRepository.BatchGetAsync<LoadoutDocument>(userIds);
-    }
-    
-    public async Task AddTicketToQueueAsync(MatchQueueTicket ticket)
-    {
-        var ticketJson = JsonConvert.SerializeObject(ticket);
-        var id = ticket.Id.ToString();
-        await _redisRepository.HashSetAsync(GetTicketsHashKey(ticket.MapId), id, ticketJson);
-        await _redisRepository.AddToSortedSetAsync(GetTimeSortedSetKey(ticket.MapId), id, ticket.JoinedAt.Ticks);
-        await _redisRepository.AddToSortedSetAsync(GetScoreSortedSetKey(ticket.MapId), id, ticket.LoadoutScore);
-    }
-
-    public async Task<IEnumerable<MatchQueueTicket>> GetOldestTicketsFromQueueAsync(string mapId, int amount)
-    {
-        var ticketIds = await _redisRepository.GetSortedSetAsync(GetTimeSortedSetKey(mapId), 0, amount - 1);
-        var idsList = ticketIds.ToList();
-        if (idsList.Count == 0)
+        await using var connection = await _dataSource.OpenConnectionAsync();
+        await using var transaction = await connection.BeginTransactionAsync();
+        try
         {
-            return [];
+            await connection.ExecuteAsync(
+                """
+                INSERT INTO match_tickets (id, map_id, joined_at, loadout_score)
+                VALUES (@Id, @MapId, @JoinedAt, @LoadoutScore)
+                """,
+                new { ticket.Id, ticket.MapId, ticket.JoinedAt, ticket.LoadoutScore },
+                transaction);
+            await connection.ExecuteAsync(
+                "INSERT INTO match_ticket_players (user_id, ticket_id) SELECT unnest(@UserIds), @TicketId",
+                new { UserIds = ticket.UserIds.ToArray(), TicketId = ticket.Id },
+                transaction);
+            await transaction.CommitAsync();
+            return true;
         }
-
-        var ticketJsons = await _redisRepository.HashGetBatchAsync(GetTicketsHashKey(mapId), idsList);
-        return ticketJsons.Select(JsonConvert.DeserializeObject<MatchQueueTicket>)!;
-    }
-
-    public async Task<IEnumerable<MatchQueueTicket>> GetTicketsWithinLoadoutScoreRangeAsync(string mapId, double minScore, double maxScore, int limit)
-    {
-        var ticketIds = await _redisRepository.GetSortedSetByScoreAsync(GetScoreSortedSetKey(mapId), minScore, maxScore, limit);
-        var idsList = ticketIds.ToList();
-        if (idsList.Count == 0)
+        catch (PostgresException ex) when (ex.SqlState == PostgresErrorCodes.UniqueViolation)
         {
-            return [];
+            return false;
         }
-
-        var ticketJsons = await _redisRepository.HashGetBatchAsync(GetTicketsHashKey(mapId), idsList);
-        return ticketJsons.Select(JsonConvert.DeserializeObject<MatchQueueTicket>)!;
     }
 
-    public async Task RemoveTicketFromQueueAsync(MatchQueueTicket ticket)
+    /// <summary>
+    /// Takes the queue-processing lock so only one API instance processes the queue per tick. Returns null if another
+    /// instance has it. Dispose the result to release it.
+    /// </summary>
+    public async Task<PostgresAdvisoryLock?> TryLockQueueProcessingAsync(CancellationToken cancellationToken)
     {
-        var id = ticket.Id.ToString();
-        await _redisRepository.RemoveFromSortedSetAsync(GetTimeSortedSetKey(ticket.MapId), id);
-        await _redisRepository.RemoveFromSortedSetAsync(GetScoreSortedSetKey(ticket.MapId), id);
-        await _redisRepository.HashDeleteAsync(GetTicketsHashKey(ticket.MapId), id);
+        return await PostgresAdvisoryLock.TryAcquireAsync(_dataSource, QueueProcessingLockKey, cancellationToken);
+    }
+
+    public async Task<IReadOnlyList<MatchQueueTicket>> GetOldestTicketsFromQueueAsync(string mapId, int amount)
+    {
+        await using var connection = await _dataSource.OpenConnectionAsync();
+        var rows = await connection.QueryAsync<TicketRow>(
+            $"""
+            {SelectTickets}
+            WHERE t.map_id = @MapId AND t.match_id IS NULL
+            GROUP BY t.id
+            ORDER BY t.joined_at
+            LIMIT @Amount
+            """,
+            new { MapId = mapId, Amount = amount });
+        return rows.Select(r => r.ToTicket()).ToList();
+    }
+
+    public async Task<IReadOnlyList<MatchQueueTicket>> GetTicketsWithinLoadoutScoreRangeAsync(string mapId, double minScore, double maxScore, int limit)
+    {
+        await using var connection = await _dataSource.OpenConnectionAsync();
+        var rows = await connection.QueryAsync<TicketRow>(
+            $"""
+            {SelectTickets}
+            WHERE t.map_id = @MapId AND t.match_id IS NULL AND t.loadout_score BETWEEN @MinScore AND @MaxScore
+            GROUP BY t.id
+            ORDER BY t.loadout_score
+            LIMIT @Limit
+            """,
+            new { MapId = mapId, MinScore = minScore, MaxScore = maxScore, Limit = limit });
+        return rows.Select(r => r.ToTicket()).ToList();
+    }
+
+    /// <summary>Takes the tickets out of the queue. Their players stay unable to queue until the tickets are deleted.</summary>
+    public async Task MarkTicketsMatchedAsync(IEnumerable<Guid> ticketIds, Guid matchId)
+    {
+        await using var connection = await _dataSource.OpenConnectionAsync();
+        await connection.ExecuteAsync(
+            "UPDATE match_tickets SET match_id = @MatchId, matched_at = now() WHERE id = ANY(@TicketIds)",
+            new { MatchId = matchId, TicketIds = ticketIds.ToArray() });
+    }
+
+    /// <summary>Deletes the tickets and their players, so those players can queue again.</summary>
+    public async Task DeleteTicketsAsync(IEnumerable<Guid> ticketIds)
+    {
+        await using var connection = await _dataSource.OpenConnectionAsync();
+        await connection.ExecuteAsync(
+            "DELETE FROM match_tickets WHERE id = ANY(@TicketIds)",
+            new { TicketIds = ticketIds.ToArray() });
+    }
+
+    /// <summary>
+    /// Safety net for matches whose GameHost never deleted the tickets (e.g. it crashed): frees the players once the
+    /// match has been running for longer than <paramref name="maxAge"/>.
+    /// </summary>
+    public async Task<int> DeleteStaleMatchedTicketsAsync(TimeSpan maxAge)
+    {
+        await using var connection = await _dataSource.OpenConnectionAsync();
+        return await connection.ExecuteAsync(
+            "DELETE FROM match_tickets WHERE matched_at < now() - @MaxAge",
+            new { MaxAge = maxAge });
+    }
+
+    private class TicketRow
+    {
+        public Guid Id { get; set; }
+        public string MapId { get; set; } = "";
+        public DateTime JoinedAt { get; set; }
+        public int LoadoutScore { get; set; }
+        public string[] UserIds { get; set; } = [];
+
+        public MatchQueueTicket ToTicket() => new(Id, UserIds.ToHashSet(), MapId, JoinedAt, LoadoutScore);
     }
 }

@@ -18,7 +18,11 @@ public class MatchController : ControllerBase
     [HttpPost(Name = "queue")]
     public async Task<IActionResult> Queue(QueueRequest request)
     {
-        await _matchService.QueueAsync(request.UserIds, MatchService.MapId);
+        if (!await _matchService.QueueAsync(request.UserIds, MatchService.MapId))
+        {
+            return Conflict("One or more players are already queued or in a match.");
+        }
+
         return Ok();
     }
 }

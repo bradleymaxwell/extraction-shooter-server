@@ -1,4 +1,5 @@
 using ExtractionShooter.Server.Services.Sqs;
+using ExtractionShooter.Server.Services.Stash;
 
 namespace ExtractionShooter.Server.Services.Matches;
 
@@ -9,33 +10,55 @@ public class MatchService
     private const int MaxPlayersPerMatch = 12;
     private const int BaseLoadoutScoreSpreadTolerance = 150;
     private const int ExtendedLoadoutScoreSpreadTolerance = 350;
+    // Matches last 30s; if a GameHost hasn't deleted its tickets well after that, assume it died and free the players.
+    private static readonly TimeSpan StaleMatchedTicketAge = TimeSpan.FromMinutes(2);
     private readonly MatchRepository _matchRepository;
+    private readonly StashRepository _stashRepository;
+    private readonly ItemCatalog _itemCatalog;
     private readonly SqsService _sqsService;
 
-    public MatchService(MatchRepository matchRepository, SqsService sqsService)
+    public MatchService(MatchRepository matchRepository, StashRepository stashRepository, ItemCatalog itemCatalog, SqsService sqsService)
     {
         _matchRepository = matchRepository;
+        _stashRepository = stashRepository;
+        _itemCatalog = itemCatalog;
         _sqsService = sqsService;
     }
     
-    public async Task QueueAsync(HashSet<string> userIds, string mapId)
+    /// <summary>
+    /// Queues the group. Returns false if any of the players is already queued or in a match. Players stay on their
+    /// ticket until the GameHost deletes it when their match ends.
+    /// </summary>
+    public async Task<bool> QueueAsync(HashSet<string> userIds, string mapId)
     {
         // TODO: get the userIds from a server group rather than relying on client saying what users are in a group
-        // lock the queue attempt so groups cant be concurrently added
-        // validate that none of the users are queue locked
-        var loadouts = await _matchRepository.GetLoadoutsAsync(userIds);
-        var loadoutScore = loadouts.Sum(l => l.EquippedItemIdsBySlotType.Values.Sum(GetItemScore));
+        var equipped = await _stashRepository.GetEquippedAsync(userIds);
+        var loadoutScore = equipped.Sum(s => _itemCatalog.Get(s.Item.ConfigId).GearScore);
         var ticket = new MatchQueueTicket(Guid.NewGuid(), userIds, mapId, DateTime.UtcNow, loadoutScore);
-        await _matchRepository.AddTicketToQueueAsync(ticket);
-        // TODO: add ticket to redis queue and lock players from queuing again
+        return await _matchRepository.TryAddTicketToQueueAsync(ticket);
+    }
+
+    /// <summary>
+    /// Frees players whose GameHost never deleted their tickets after the match. Returns how many tickets were deleted.
+    /// Doesn't need the queue-processing lock: running it on several instances at once is harmless.
+    /// </summary>
+    public async Task<int> DeleteStaleMatchedTicketsAsync()
+    {
+        return await _matchRepository.DeleteStaleMatchedTicketsAsync(StaleMatchedTicketAge);
     }
 
     public async Task ProcessLongestQueuedTicketsAsync(int batchSize, CancellationToken stoppingToken)
     {
-        var ticketsBatch = (await _matchRepository.GetOldestTicketsFromQueueAsync(MapId, batchSize)).ToList();
+        // Only one API instance processes the queue per tick; the rest skip it. Released when this method returns.
+        await using var queueLock = await _matchRepository.TryLockQueueProcessingAsync(stoppingToken);
+        if (queueLock is null)
+        {
+            return;
+        }
+
+        var ticketsBatch = await _matchRepository.GetOldestTicketsFromQueueAsync(MapId, batchSize);
         if (ticketsBatch.Count == 0)
         {
-            await Task.Delay(TimeSpan.FromSeconds(1), stoppingToken);
             return;
         }
 
@@ -104,7 +127,7 @@ public class MatchService
                 continue;
             }
 
-            // Publish before removing tickets: if publishing fails the tickets stay queued and get retried next tick.
+            // Publish before marking tickets matched: if publishing fails the tickets stay queued and get retried next tick.
             var message = new CreateMatchMessage(
                 Guid.NewGuid(),
                 MapId,
@@ -112,20 +135,14 @@ public class MatchService
                 now);
             await _sqsService.SendMessageAsync(message, stoppingToken);
 
+            await _matchRepository.MarkTicketsMatchedAsync(currentMatchedTickets.Select(t => t.Id), message.MatchId);
             foreach (var matchedTicket in currentMatchedTickets)
             {
                 matchedTickets.Add(matchedTicket.Id);
-                await _matchRepository.RemoveTicketFromQueueAsync(matchedTicket);
             }
         }
     }
 
-    private int GetItemScore(string itemId)
-    {
-        // TODO: get the item config then return the value
-        return 1;
-    }
-    
     private static int GetSpreadTolerance(MatchQueueTicket ticket, DateTime now)
     {
         return (now - ticket.JoinedAt).TotalSeconds <= 10

@@ -1,3 +1,4 @@
+using ExtractionShooter.Server.Services.Matches;
 using ExtractionShooter.Server.Services.Stash;
 
 namespace ExtractionShooter.Server.GameHost.Matches;
@@ -30,15 +31,17 @@ public class MatchSimulator
     private const double ExtractChance = 0.65;
 
     private readonly ItemCatalog _itemCatalog;
+    private readonly MatchRepository _matchRepository;
     private readonly ILogger<MatchSimulator> _logger;
     private readonly Random _random = new();
     private readonly Dictionary<int, List<Action>> _scheduledEventsByTick = new();
     private Guid _matchId;
     private IDictionary<Guid, List<Player>> _teams = new Dictionary<Guid, List<Player>>();
 
-    public MatchSimulator(ItemCatalog itemCatalog, ILogger<MatchSimulator> logger)
+    public MatchSimulator(ItemCatalog itemCatalog, MatchRepository matchRepository, ILogger<MatchSimulator> logger)
     {
         _itemCatalog = itemCatalog;
+        _matchRepository = matchRepository;
         _logger = logger;
     }
 
@@ -65,6 +68,23 @@ public class MatchSimulator
         {
             // Runs fire-and-forget, so nothing else will see this exception.
             _logger.LogError(ex, "[{MatchId}] Match crashed", _matchId);
+        }
+        finally
+        {
+            await DeleteTicketsAsync();
+        }
+    }
+
+    /// <summary>Deletes the match's tickets (the team keys are ticket IDs) so the players can queue again.</summary>
+    private async Task DeleteTicketsAsync()
+    {
+        try
+        {
+            await _matchRepository.DeleteTicketsAsync(_teams.Keys);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "[{MatchId}] Failed to delete tickets; the match queue worker will clean them up", _matchId);
         }
     }
 
