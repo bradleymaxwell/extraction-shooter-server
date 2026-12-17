@@ -47,6 +47,17 @@ public class MatchService
         return await _matchRepository.DeleteStaleMatchedTicketsAsync(StaleMatchedTicketAge);
     }
 
+    /// <summary>Fills each player's <see cref="Player.Loadout"/> with their equipped stash items.</summary>
+    public async Task LoadLoadoutsAsync(IReadOnlyCollection<Player> players)
+    {
+        var equipped = await _stashRepository.GetEquippedAsync(players.Select(p => p.Id));
+        var itemsByUserId = equipped.ToLookup(s => s.UserId, s => s.Item);
+        foreach (var player in players)
+        {
+            player.Loadout.AddRange(itemsByUserId[player.Id]);
+        }
+    }
+
     /// <summary>
     /// Updates the players' stashes when a match ends: dead players lose their equipped items, extracted players keep
     /// theirs and get their backpack items added to their stash. Returns the extracted items that didn't fit in a full

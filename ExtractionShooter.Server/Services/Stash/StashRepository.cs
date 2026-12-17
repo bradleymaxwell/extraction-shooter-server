@@ -39,17 +39,22 @@ public class StashRepository
         return rows.Select(r => r.ToStashSlot()).ToList();
     }
 
-    /// <summary>Equips <paramref name="equipSlot"/> and unequips <paramref name="unequipSlots"/> in one statement.</summary>
-    public async Task SetEquippedAsync(string userId, int equipSlot, IEnumerable<int> unequipSlots)
+    /// <summary>
+    /// Equips <paramref name="equipSlot"/> and unequips <paramref name="unequipSlots"/> in one statement. Changes
+    /// nothing and returns false if the player is on a match ticket (queued or in a match).
+    /// </summary>
+    public async Task<bool> TrySetEquippedAsync(string userId, int equipSlot, IEnumerable<int> unequipSlots)
     {
         await using var connection = await _dataSource.OpenConnectionAsync();
-        await connection.ExecuteAsync(
+        var updated = await connection.ExecuteAsync(
             """
             UPDATE stash_slots
             SET is_equipped = (slot = @EquipSlot)
             WHERE user_id = @UserId AND (slot = @EquipSlot OR slot = ANY(@UnequipSlots))
+              AND NOT EXISTS (SELECT 1 FROM match_ticket_players WHERE user_id = @UserId)
             """,
             new { UserId = userId, EquipSlot = equipSlot, UnequipSlots = unequipSlots.ToArray() });
+        return updated > 0;
     }
 
     /// <summary>

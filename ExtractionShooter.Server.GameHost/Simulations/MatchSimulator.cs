@@ -53,6 +53,7 @@ public class MatchSimulator
         _teams = teams;
         try
         {
+            await _matchService.LoadLoadoutsAsync(AllPlayers.ToList());
             _logger.LogInformation("[{MatchId}] Match started with {TeamCount} teams", _matchId, _teams.Count);
             using var timer = new PeriodicTimer(TickInterval);
             for (var t = 0; t <= MatchLength; t++)
@@ -258,6 +259,11 @@ public class MatchSimulator
         {
             player.State = PlayerState.Dead;
             droppedItems.AddRange(player.Backpack.DropAll());
+
+            // Their equipped gear drops too. Their stash rows for it are deleted when the match ends (they're dead),
+            // and whoever loots it keeps the same instance ID, so it can be inserted into their stash if they extract.
+            droppedItems.AddRange(player.Loadout);
+            player.Loadout.Clear();
         }
 
         var survivors = participants.Where(p => p.State == PlayerState.Alive).ToList();

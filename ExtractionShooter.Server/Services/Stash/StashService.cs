@@ -18,9 +18,12 @@ public class StashService
         throw new NotImplementedException();
     }
 
-    public async Task EquipAsync(string userId, int slot)
+    /// <summary>
+    /// Equips the item in the slot. Returns false if the player is queued or in a match, where their loadout is locked
+    /// until the GameHost deletes their ticket at match end.
+    /// </summary>
+    public async Task<bool> EquipAsync(string userId, int slot)
     {
-        // TODO: lock equips until processing has finished
         var stashSlot = await _stashRepository.GetAsync(userId, slot) ?? throw new ServiceException();
         var loadoutSlot = _itemCatalog.Get(stashSlot.Item.ConfigId).Slot;
 
@@ -30,7 +33,7 @@ public class StashService
             .Where(s => s.Slot != slot && _itemCatalog.Get(s.Item.ConfigId).Slot == loadoutSlot)
             .Select(s => s.Slot);
 
-        await _stashRepository.SetEquippedAsync(userId, slot, slotsToUnequip);
+        return await _stashRepository.TrySetEquippedAsync(userId, slot, slotsToUnequip);
     }
 
 
