@@ -1,0 +1,230 @@
+17:47:18 extractionshooterserver-postgres-1 cpu=0.81% mem=133.5MiB / 7.654GiB
+17:47:18 extractionshooterserver-elasticmq-1 cpu=0.93% mem=58.05MiB / 7.654GiB
+17:47:18 extractionshooterserver-loadtest-run-17589e2eaf77 cpu=4.19% mem=270.8MiB / 7.654GiB
+17:47:18 ps 16782   0.0 104384 /Users/bradleymaxwell/Desktop/Projects/Web Dev/ExtractionShooter.Server/ExtractionShooter.Server.GameHost/bin/Release/net8.0/ExtractionShooter.Server.GameHost
+17:47:18 ps 16783  47.9 162432 /Users/bradleymaxwell/Desktop/Projects/Web Dev/ExtractionShooter.Server/ExtractionShooter.Server.Api/bin/Release/net8.0/ExtractionShooter.Server.Api
+17:47:32 extractionshooterserver-loadtest-run-17589e2eaf77 cpu=8.31% mem=286.2MiB / 7.654GiB
+17:47:32 extractionshooterserver-postgres-1 cpu=5.73% mem=138.5MiB / 7.654GiB
+17:47:32 extractionshooterserver-elasticmq-1 cpu=1.87% mem=58.1MiB / 7.654GiB
+17:47:32 ps 16782   6.3 115344 /Users/bradleymaxwell/Desktop/Projects/Web Dev/ExtractionShooter.Server/ExtractionShooter.Server.GameHost/bin/Release/net8.0/ExtractionShooter.Server.GameHost
+17:47:32 ps 16783  27.0 150944 /Users/bradleymaxwell/Desktop/Projects/Web Dev/ExtractionShooter.Server/ExtractionShooter.Server.Api/bin/Release/net8.0/ExtractionShooter.Server.Api
+17:47:45 extractionshooterserver-loadtest-run-17589e2eaf77 cpu=12.00% mem=300.3MiB / 7.654GiB
+17:47:45 extractionshooterserver-postgres-1 cpu=8.64% mem=144.9MiB / 7.654GiB
+17:47:45 extractionshooterserver-elasticmq-1 cpu=2.38% mem=58.05MiB / 7.654GiB
+17:47:45 ps 16782   5.9 110064 /Users/bradleymaxwell/Desktop/Projects/Web Dev/ExtractionShooter.Server/ExtractionShooter.Server.GameHost/bin/Release/net8.0/ExtractionShooter.Server.GameHost
+17:47:45 ps 16783  43.2 170176 /Users/bradleymaxwell/Desktop/Projects/Web Dev/ExtractionShooter.Server/ExtractionShooter.Server.Api/bin/Release/net8.0/ExtractionShooter.Server.Api
+17:47:57 extractionshooterserver-loadtest-run-17589e2eaf77 cpu=9.65% mem=333.9MiB / 7.654GiB
+17:47:57 extractionshooterserver-postgres-1 cpu=8.60% mem=151.5MiB / 7.654GiB
+17:47:57 extractionshooterserver-elasticmq-1 cpu=1.53% mem=58.05MiB / 7.654GiB
+17:47:57 ps 16782   5.8 118288 /Users/bradleymaxwell/Desktop/Projects/Web Dev/ExtractionShooter.Server/ExtractionShooter.Server.GameHost/bin/Release/net8.0/ExtractionShooter.Server.GameHost
+17:47:57 ps 16783  43.6 192560 /Users/bradleymaxwell/Desktop/Projects/Web Dev/ExtractionShooter.Server/ExtractionShooter.Server.Api/bin/Release/net8.0/ExtractionShooter.Server.Api
+17:48:10 extractionshooterserver-loadtest-run-17589e2eaf77 cpu=12.44% mem=365.8MiB / 7.654GiB
+17:48:10 extractionshooterserver-postgres-1 cpu=10.21% mem=151.4MiB / 7.654GiB
+17:48:10 extractionshooterserver-elasticmq-1 cpu=1.50% mem=58.86MiB / 7.654GiB
+17:48:10 ps 16782   9.5 125120 /Users/bradleymaxwell/Desktop/Projects/Web Dev/ExtractionShooter.Server/ExtractionShooter.Server.GameHost/bin/Release/net8.0/ExtractionShooter.Server.GameHost
+17:48:10 ps 16783  52.1 216560 /Users/bradleymaxwell/Desktop/Projects/Web Dev/ExtractionShooter.Server/ExtractionShooter.Server.Api/bin/Release/net8.0/ExtractionShooter.Server.Api
+17:48:23 extractionshooterserver-loadtest-run-17589e2eaf77 cpu=9.15% mem=366.6MiB / 7.654GiB
+17:48:23 extractionshooterserver-postgres-1 cpu=12.79% mem=157.7MiB / 7.654GiB
+17:48:23 extractionshooterserver-elasticmq-1 cpu=1.52% mem=58.87MiB / 7.654GiB
+17:48:23 ps 16782  12.9 132592 /Users/bradleymaxwell/Desktop/Projects/Web Dev/ExtractionShooter.Server/ExtractionShooter.Server.GameHost/bin/Release/net8.0/ExtractionShooter.Server.GameHost
+17:48:23 ps 16783  52.2 269152 /Users/bradleymaxwell/Desktop/Projects/Web Dev/ExtractionShooter.Server/ExtractionShooter.Server.Api/bin/Release/net8.0/ExtractionShooter.Server.Api
+17:48:36 extractionshooterserver-loadtest-run-17589e2eaf77 cpu=11.27% mem=387.5MiB / 7.654GiB
+17:48:36 extractionshooterserver-postgres-1 cpu=13.70% mem=162.2MiB / 7.654GiB
+17:48:36 extractionshooterserver-elasticmq-1 cpu=1.56% mem=58.86MiB / 7.654GiB
+17:48:36 ps 16782   8.3 141024 /Users/bradleymaxwell/Desktop/Projects/Web Dev/ExtractionShooter.Server/ExtractionShooter.Server.GameHost/bin/Release/net8.0/ExtractionShooter.Server.GameHost
+17:48:36 ps 16783  55.7 307680 /Users/bradleymaxwell/Desktop/Projects/Web Dev/ExtractionShooter.Server/ExtractionShooter.Server.Api/bin/Release/net8.0/ExtractionShooter.Server.Api
+17:48:48 extractionshooterserver-loadtest-run-17589e2eaf77 cpu=14.89% mem=408.4MiB / 7.654GiB
+17:48:48 extractionshooterserver-postgres-1 cpu=17.68% mem=162.3MiB / 7.654GiB
+17:48:48 extractionshooterserver-elasticmq-1 cpu=1.50% mem=58.86MiB / 7.654GiB
+17:48:48 ps 16782  15.3 146992 /Users/bradleymaxwell/Desktop/Projects/Web Dev/ExtractionShooter.Server/ExtractionShooter.Server.GameHost/bin/Release/net8.0/ExtractionShooter.Server.GameHost
+17:48:48 ps 16783  64.7 306880 /Users/bradleymaxwell/Desktop/Projects/Web Dev/ExtractionShooter.Server/ExtractionShooter.Server.Api/bin/Release/net8.0/ExtractionShooter.Server.Api
+17:49:01 extractionshooterserver-loadtest-run-17589e2eaf77 cpu=15.65% mem=411.2MiB / 7.654GiB
+17:49:01 extractionshooterserver-postgres-1 cpu=15.60% mem=167MiB / 7.654GiB
+17:49:01 extractionshooterserver-elasticmq-1 cpu=1.57% mem=54.86MiB / 7.654GiB
+17:49:01 ps 16782  16.2 157232 /Users/bradleymaxwell/Desktop/Projects/Web Dev/ExtractionShooter.Server/ExtractionShooter.Server.GameHost/bin/Release/net8.0/ExtractionShooter.Server.GameHost
+17:49:01 ps 16783  67.4 311040 /Users/bradleymaxwell/Desktop/Projects/Web Dev/ExtractionShooter.Server/ExtractionShooter.Server.Api/bin/Release/net8.0/ExtractionShooter.Server.Api
+17:49:14 extractionshooterserver-loadtest-run-17589e2eaf77 cpu=13.57% mem=427.6MiB / 7.654GiB
+17:49:14 extractionshooterserver-postgres-1 cpu=16.41% mem=175.2MiB / 7.654GiB
+17:49:14 extractionshooterserver-elasticmq-1 cpu=1.44% mem=54.85MiB / 7.654GiB
+17:49:14 ps 16782  15.5 168832 /Users/bradleymaxwell/Desktop/Projects/Web Dev/ExtractionShooter.Server/ExtractionShooter.Server.GameHost/bin/Release/net8.0/ExtractionShooter.Server.GameHost
+17:49:14 ps 16783  95.2 311056 /Users/bradleymaxwell/Desktop/Projects/Web Dev/ExtractionShooter.Server/ExtractionShooter.Server.Api/bin/Release/net8.0/ExtractionShooter.Server.Api
+17:49:26 extractionshooterserver-loadtest-run-17589e2eaf77 cpu=43.38% mem=508MiB / 7.654GiB
+17:49:26 extractionshooterserver-postgres-1 cpu=25.64% mem=178.7MiB / 7.654GiB
+17:49:26 extractionshooterserver-elasticmq-1 cpu=1.55% mem=52.84MiB / 7.654GiB
+17:49:26 ps 16782  16.2 169616 /Users/bradleymaxwell/Desktop/Projects/Web Dev/ExtractionShooter.Server/ExtractionShooter.Server.GameHost/bin/Release/net8.0/ExtractionShooter.Server.GameHost
+17:49:26 ps 16783  67.4 311264 /Users/bradleymaxwell/Desktop/Projects/Web Dev/ExtractionShooter.Server/ExtractionShooter.Server.Api/bin/Release/net8.0/ExtractionShooter.Server.Api
+17:49:38 extractionshooterserver-loadtest-run-17589e2eaf77 cpu=13.94% mem=508MiB / 7.654GiB
+17:49:38 extractionshooterserver-postgres-1 cpu=18.57% mem=185.9MiB / 7.654GiB
+17:49:38 extractionshooterserver-elasticmq-1 cpu=1.34% mem=52.84MiB / 7.654GiB
+17:49:38 ps 16782  13.9 169552 /Users/bradleymaxwell/Desktop/Projects/Web Dev/ExtractionShooter.Server/ExtractionShooter.Server.GameHost/bin/Release/net8.0/ExtractionShooter.Server.GameHost
+17:49:38 ps 16783  60.5 311440 /Users/bradleymaxwell/Desktop/Projects/Web Dev/ExtractionShooter.Server/ExtractionShooter.Server.Api/bin/Release/net8.0/ExtractionShooter.Server.Api
+17:49:51 extractionshooterserver-loadtest-run-17589e2eaf77 cpu=15.17% mem=522.8MiB / 7.654GiB
+17:49:51 extractionshooterserver-postgres-1 cpu=18.94% mem=186.4MiB / 7.654GiB
+17:49:51 extractionshooterserver-elasticmq-1 cpu=1.80% mem=51.84MiB / 7.654GiB
+17:49:51 ps 16782  15.9 176368 /Users/bradleymaxwell/Desktop/Projects/Web Dev/ExtractionShooter.Server/ExtractionShooter.Server.GameHost/bin/Release/net8.0/ExtractionShooter.Server.GameHost
+17:49:51 ps 16783  78.0 310464 /Users/bradleymaxwell/Desktop/Projects/Web Dev/ExtractionShooter.Server/ExtractionShooter.Server.Api/bin/Release/net8.0/ExtractionShooter.Server.Api
+17:50:04 extractionshooterserver-loadtest-run-17589e2eaf77 cpu=15.68% mem=525.3MiB / 7.654GiB
+17:50:04 extractionshooterserver-postgres-1 cpu=17.98% mem=186.2MiB / 7.654GiB
+17:50:04 extractionshooterserver-elasticmq-1 cpu=1.67% mem=50.83MiB / 7.654GiB
+17:50:04 ps 16782  18.7 182272 /Users/bradleymaxwell/Desktop/Projects/Web Dev/ExtractionShooter.Server/ExtractionShooter.Server.GameHost/bin/Release/net8.0/ExtractionShooter.Server.GameHost
+17:50:04 ps 16783  71.7 310336 /Users/bradleymaxwell/Desktop/Projects/Web Dev/ExtractionShooter.Server/ExtractionShooter.Server.Api/bin/Release/net8.0/ExtractionShooter.Server.Api
+17:50:16 extractionshooterserver-loadtest-run-17589e2eaf77 cpu=15.63% mem=525.2MiB / 7.654GiB
+17:50:16 extractionshooterserver-postgres-1 cpu=19.75% mem=186.3MiB / 7.654GiB
+17:50:16 extractionshooterserver-elasticmq-1 cpu=1.76% mem=49.83MiB / 7.654GiB
+17:50:16 ps 16782  13.6 189520 /Users/bradleymaxwell/Desktop/Projects/Web Dev/ExtractionShooter.Server/ExtractionShooter.Server.GameHost/bin/Release/net8.0/ExtractionShooter.Server.GameHost
+17:50:16 ps 16783  78.5 310432 /Users/bradleymaxwell/Desktop/Projects/Web Dev/ExtractionShooter.Server/ExtractionShooter.Server.Api/bin/Release/net8.0/ExtractionShooter.Server.Api
+17:50:28 extractionshooterserver-loadtest-run-17589e2eaf77 cpu=14.63% mem=525.5MiB / 7.654GiB
+17:50:28 extractionshooterserver-postgres-1 cpu=17.98% mem=186.3MiB / 7.654GiB
+17:50:28 extractionshooterserver-elasticmq-1 cpu=1.95% mem=48.83MiB / 7.654GiB
+17:50:28 ps 16782  16.6 199776 /Users/bradleymaxwell/Desktop/Projects/Web Dev/ExtractionShooter.Server/ExtractionShooter.Server.GameHost/bin/Release/net8.0/ExtractionShooter.Server.GameHost
+17:50:28 ps 16783  85.5 310416 /Users/bradleymaxwell/Desktop/Projects/Web Dev/ExtractionShooter.Server/ExtractionShooter.Server.Api/bin/Release/net8.0/ExtractionShooter.Server.Api
+17:50:41 extractionshooterserver-loadtest-run-17589e2eaf77 cpu=15.03% mem=529.6MiB / 7.654GiB
+17:50:41 extractionshooterserver-postgres-1 cpu=17.32% mem=186.3MiB / 7.654GiB
+17:50:41 extractionshooterserver-elasticmq-1 cpu=1.78% mem=48.83MiB / 7.654GiB
+17:50:41 ps 16782  13.1 209600 /Users/bradleymaxwell/Desktop/Projects/Web Dev/ExtractionShooter.Server/ExtractionShooter.Server.GameHost/bin/Release/net8.0/ExtractionShooter.Server.GameHost
+17:50:41 ps 16783  63.1 306288 /Users/bradleymaxwell/Desktop/Projects/Web Dev/ExtractionShooter.Server/ExtractionShooter.Server.Api/bin/Release/net8.0/ExtractionShooter.Server.Api
+17:50:54 extractionshooterserver-loadtest-run-17589e2eaf77 cpu=14.81% mem=529.3MiB / 7.654GiB
+17:50:54 extractionshooterserver-postgres-1 cpu=19.14% mem=197.2MiB / 7.654GiB
+17:50:54 extractionshooterserver-elasticmq-1 cpu=1.67% mem=46.82MiB / 7.654GiB
+17:50:54 ps 16782  13.1 206656 /Users/bradleymaxwell/Desktop/Projects/Web Dev/ExtractionShooter.Server/ExtractionShooter.Server.GameHost/bin/Release/net8.0/ExtractionShooter.Server.GameHost
+17:50:54 ps 16783  78.9 289920 /Users/bradleymaxwell/Desktop/Projects/Web Dev/ExtractionShooter.Server/ExtractionShooter.Server.Api/bin/Release/net8.0/ExtractionShooter.Server.Api
+17:51:06 extractionshooterserver-loadtest-run-17589e2eaf77 cpu=13.07% mem=532MiB / 7.654GiB
+17:51:06 extractionshooterserver-postgres-1 cpu=16.71% mem=197.2MiB / 7.654GiB
+17:51:06 extractionshooterserver-elasticmq-1 cpu=1.36% mem=45.81MiB / 7.654GiB
+17:51:06 ps 16782  14.6 218240 /Users/bradleymaxwell/Desktop/Projects/Web Dev/ExtractionShooter.Server/ExtractionShooter.Server.GameHost/bin/Release/net8.0/ExtractionShooter.Server.GameHost
+17:51:06 ps 16783  79.7 278592 /Users/bradleymaxwell/Desktop/Projects/Web Dev/ExtractionShooter.Server/ExtractionShooter.Server.Api/bin/Release/net8.0/ExtractionShooter.Server.Api
+17:51:18 extractionshooterserver-loadtest-run-17589e2eaf77 cpu=14.75% mem=539.8MiB / 7.654GiB
+17:51:18 extractionshooterserver-postgres-1 cpu=17.35% mem=197.3MiB / 7.654GiB
+17:51:18 extractionshooterserver-elasticmq-1 cpu=1.53% mem=44.81MiB / 7.654GiB
+17:51:18 ps 16782  15.0 229232 /Users/bradleymaxwell/Desktop/Projects/Web Dev/ExtractionShooter.Server/ExtractionShooter.Server.GameHost/bin/Release/net8.0/ExtractionShooter.Server.GameHost
+17:51:18 ps 16783  75.2 265072 /Users/bradleymaxwell/Desktop/Projects/Web Dev/ExtractionShooter.Server/ExtractionShooter.Server.Api/bin/Release/net8.0/ExtractionShooter.Server.Api
+17:51:31 extractionshooterserver-loadtest-run-17589e2eaf77 cpu=15.63% mem=540.1MiB / 7.654GiB
+17:51:31 extractionshooterserver-postgres-1 cpu=20.41% mem=197.9MiB / 7.654GiB
+17:51:31 extractionshooterserver-elasticmq-1 cpu=1.85% mem=43.8MiB / 7.654GiB
+17:51:31 ps 16782  17.3 236592 /Users/bradleymaxwell/Desktop/Projects/Web Dev/ExtractionShooter.Server/ExtractionShooter.Server.GameHost/bin/Release/net8.0/ExtractionShooter.Server.GameHost
+17:51:31 ps 16783  73.8 259856 /Users/bradleymaxwell/Desktop/Projects/Web Dev/ExtractionShooter.Server/ExtractionShooter.Server.Api/bin/Release/net8.0/ExtractionShooter.Server.Api
+17:51:44 extractionshooterserver-loadtest-run-17589e2eaf77 cpu=13.93% mem=539.9MiB / 7.654GiB
+17:51:44 extractionshooterserver-postgres-1 cpu=17.54% mem=198MiB / 7.654GiB
+17:51:44 extractionshooterserver-elasticmq-1 cpu=1.64% mem=42.8MiB / 7.654GiB
+17:51:44 ps 16782  14.9 252896 /Users/bradleymaxwell/Desktop/Projects/Web Dev/ExtractionShooter.Server/ExtractionShooter.Server.GameHost/bin/Release/net8.0/ExtractionShooter.Server.GameHost
+17:51:44 ps 16783  93.1 253920 /Users/bradleymaxwell/Desktop/Projects/Web Dev/ExtractionShooter.Server/ExtractionShooter.Server.Api/bin/Release/net8.0/ExtractionShooter.Server.Api
+17:51:56 extractionshooterserver-loadtest-run-17589e2eaf77 cpu=14.38% mem=548MiB / 7.654GiB
+17:51:56 extractionshooterserver-postgres-1 cpu=18.00% mem=198MiB / 7.654GiB
+17:51:56 extractionshooterserver-elasticmq-1 cpu=1.82% mem=41.8MiB / 7.654GiB
+17:51:56 ps 16782  18.1 252944 /Users/bradleymaxwell/Desktop/Projects/Web Dev/ExtractionShooter.Server/ExtractionShooter.Server.GameHost/bin/Release/net8.0/ExtractionShooter.Server.GameHost
+17:51:56 ps 16783  80.9 251280 /Users/bradleymaxwell/Desktop/Projects/Web Dev/ExtractionShooter.Server/ExtractionShooter.Server.Api/bin/Release/net8.0/ExtractionShooter.Server.Api
+17:52:08 extractionshooterserver-loadtest-run-17589e2eaf77 cpu=46.55% mem=548.1MiB / 7.654GiB
+17:52:08 extractionshooterserver-postgres-1 cpu=21.45% mem=198MiB / 7.654GiB
+17:52:08 extractionshooterserver-elasticmq-1 cpu=1.78% mem=39.79MiB / 7.654GiB
+17:52:08 ps 16782  13.2 252944 /Users/bradleymaxwell/Desktop/Projects/Web Dev/ExtractionShooter.Server/ExtractionShooter.Server.GameHost/bin/Release/net8.0/ExtractionShooter.Server.GameHost
+17:52:08 ps 16783  71.7 248416 /Users/bradleymaxwell/Desktop/Projects/Web Dev/ExtractionShooter.Server/ExtractionShooter.Server.Api/bin/Release/net8.0/ExtractionShooter.Server.Api
+17:52:21 extractionshooterserver-loadtest-run-17589e2eaf77 cpu=15.29% mem=548MiB / 7.654GiB
+17:52:21 extractionshooterserver-postgres-1 cpu=19.99% mem=164.9MiB / 7.654GiB
+17:52:21 extractionshooterserver-elasticmq-1 cpu=1.77% mem=37.77MiB / 7.654GiB
+17:52:21 ps 16782  13.8 253200 /Users/bradleymaxwell/Desktop/Projects/Web Dev/ExtractionShooter.Server/ExtractionShooter.Server.GameHost/bin/Release/net8.0/ExtractionShooter.Server.GameHost
+17:52:21 ps 16783  65.6 247840 /Users/bradleymaxwell/Desktop/Projects/Web Dev/ExtractionShooter.Server/ExtractionShooter.Server.Api/bin/Release/net8.0/ExtractionShooter.Server.Api
+17:52:34 extractionshooterserver-loadtest-run-17589e2eaf77 cpu=14.36% mem=547.8MiB / 7.654GiB
+17:52:34 extractionshooterserver-postgres-1 cpu=17.71% mem=169.9MiB / 7.654GiB
+17:52:34 extractionshooterserver-elasticmq-1 cpu=1.57% mem=35.77MiB / 7.654GiB
+17:52:34 ps 16782  14.4 253232 /Users/bradleymaxwell/Desktop/Projects/Web Dev/ExtractionShooter.Server/ExtractionShooter.Server.GameHost/bin/Release/net8.0/ExtractionShooter.Server.GameHost
+17:52:34 ps 16783  67.7 247184 /Users/bradleymaxwell/Desktop/Projects/Web Dev/ExtractionShooter.Server/ExtractionShooter.Server.Api/bin/Release/net8.0/ExtractionShooter.Server.Api
+17:52:46 extractionshooterserver-loadtest-run-17589e2eaf77 cpu=16.17% mem=548.1MiB / 7.654GiB
+17:52:46 extractionshooterserver-postgres-1 cpu=20.84% mem=182.5MiB / 7.654GiB
+17:52:46 extractionshooterserver-elasticmq-1 cpu=1.96% mem=34.27MiB / 7.654GiB
+17:52:46 ps 16782  15.5 254480 /Users/bradleymaxwell/Desktop/Projects/Web Dev/ExtractionShooter.Server/ExtractionShooter.Server.GameHost/bin/Release/net8.0/ExtractionShooter.Server.GameHost
+17:52:46 ps 16783  65.1 246304 /Users/bradleymaxwell/Desktop/Projects/Web Dev/ExtractionShooter.Server/ExtractionShooter.Server.Api/bin/Release/net8.0/ExtractionShooter.Server.Api
+17:52:58 extractionshooterserver-loadtest-run-17589e2eaf77 cpu=13.99% mem=554.4MiB / 7.654GiB
+17:52:58 extractionshooterserver-postgres-1 cpu=16.21% mem=183.1MiB / 7.654GiB
+17:52:58 extractionshooterserver-elasticmq-1 cpu=1.39% mem=31.75MiB / 7.654GiB
+17:52:58 ps 16782  15.8 254448 /Users/bradleymaxwell/Desktop/Projects/Web Dev/ExtractionShooter.Server/ExtractionShooter.Server.GameHost/bin/Release/net8.0/ExtractionShooter.Server.GameHost
+17:52:58 ps 16783  85.8 245872 /Users/bradleymaxwell/Desktop/Projects/Web Dev/ExtractionShooter.Server/ExtractionShooter.Server.Api/bin/Release/net8.0/ExtractionShooter.Server.Api
+17:53:11 extractionshooterserver-loadtest-run-17589e2eaf77 cpu=16.31% mem=554.2MiB / 7.654GiB
+17:53:11 extractionshooterserver-postgres-1 cpu=19.76% mem=187.5MiB / 7.654GiB
+17:53:11 extractionshooterserver-elasticmq-1 cpu=1.42% mem=27.73MiB / 7.654GiB
+17:53:11 ps 16782  16.0 254432 /Users/bradleymaxwell/Desktop/Projects/Web Dev/ExtractionShooter.Server/ExtractionShooter.Server.GameHost/bin/Release/net8.0/ExtractionShooter.Server.GameHost
+17:53:11 ps 16783  86.6 245664 /Users/bradleymaxwell/Desktop/Projects/Web Dev/ExtractionShooter.Server/ExtractionShooter.Server.Api/bin/Release/net8.0/ExtractionShooter.Server.Api
+17:53:24 extractionshooterserver-loadtest-run-17589e2eaf77 cpu=13.67% mem=554MiB / 7.654GiB
+17:53:24 extractionshooterserver-postgres-1 cpu=17.43% mem=187.7MiB / 7.654GiB
+17:53:24 extractionshooterserver-elasticmq-1 cpu=1.55% mem=22.71MiB / 7.654GiB
+17:53:24 ps 16782  13.7 227456 /Users/bradleymaxwell/Desktop/Projects/Web Dev/ExtractionShooter.Server/ExtractionShooter.Server.GameHost/bin/Release/net8.0/ExtractionShooter.Server.GameHost
+17:53:24 ps 16783  79.3 215776 /Users/bradleymaxwell/Desktop/Projects/Web Dev/ExtractionShooter.Server/ExtractionShooter.Server.Api/bin/Release/net8.0/ExtractionShooter.Server.Api
+17:53:36 extractionshooterserver-loadtest-run-17589e2eaf77 cpu=15.30% mem=554.2MiB / 7.654GiB
+17:53:36 extractionshooterserver-postgres-1 cpu=16.13% mem=187.8MiB / 7.654GiB
+17:53:36 extractionshooterserver-elasticmq-1 cpu=1.59% mem=22.72MiB / 7.654GiB
+17:53:36 ps 16782  12.1 227456 /Users/bradleymaxwell/Desktop/Projects/Web Dev/ExtractionShooter.Server/ExtractionShooter.Server.GameHost/bin/Release/net8.0/ExtractionShooter.Server.GameHost
+17:53:36 ps 16783  78.2 215728 /Users/bradleymaxwell/Desktop/Projects/Web Dev/ExtractionShooter.Server/ExtractionShooter.Server.Api/bin/Release/net8.0/ExtractionShooter.Server.Api
+17:53:48 extractionshooterserver-loadtest-run-17589e2eaf77 cpu=16.62% mem=554MiB / 7.654GiB
+17:53:48 extractionshooterserver-postgres-1 cpu=21.72% mem=203.3MiB / 7.654GiB
+17:53:48 extractionshooterserver-elasticmq-1 cpu=2.26% mem=22.72MiB / 7.654GiB
+17:53:48 ps 16782  14.8 214576 /Users/bradleymaxwell/Desktop/Projects/Web Dev/ExtractionShooter.Server/ExtractionShooter.Server.GameHost/bin/Release/net8.0/ExtractionShooter.Server.GameHost
+17:53:48 ps 16783  71.2 214352 /Users/bradleymaxwell/Desktop/Projects/Web Dev/ExtractionShooter.Server/ExtractionShooter.Server.Api/bin/Release/net8.0/ExtractionShooter.Server.Api
+17:54:01 extractionshooterserver-loadtest-run-17589e2eaf77 cpu=14.45% mem=566.3MiB / 7.654GiB
+17:54:01 extractionshooterserver-postgres-1 cpu=17.90% mem=204.8MiB / 7.654GiB
+17:54:01 extractionshooterserver-elasticmq-1 cpu=1.72% mem=22.72MiB / 7.654GiB
+17:54:01 ps 16782  16.6 214656 /Users/bradleymaxwell/Desktop/Projects/Web Dev/ExtractionShooter.Server/ExtractionShooter.Server.GameHost/bin/Release/net8.0/ExtractionShooter.Server.GameHost
+17:54:01 ps 16783  76.2 214224 /Users/bradleymaxwell/Desktop/Projects/Web Dev/ExtractionShooter.Server/ExtractionShooter.Server.Api/bin/Release/net8.0/ExtractionShooter.Server.Api
+17:54:14 extractionshooterserver-loadtest-run-17589e2eaf77 cpu=14.43% mem=566MiB / 7.654GiB
+17:54:14 extractionshooterserver-postgres-1 cpu=17.72% mem=205.3MiB / 7.654GiB
+17:54:14 extractionshooterserver-elasticmq-1 cpu=1.69% mem=22.72MiB / 7.654GiB
+17:54:14 ps 16782  15.4 214288 /Users/bradleymaxwell/Desktop/Projects/Web Dev/ExtractionShooter.Server/ExtractionShooter.Server.GameHost/bin/Release/net8.0/ExtractionShooter.Server.GameHost
+17:54:14 ps 16783  71.2 214320 /Users/bradleymaxwell/Desktop/Projects/Web Dev/ExtractionShooter.Server/ExtractionShooter.Server.Api/bin/Release/net8.0/ExtractionShooter.Server.Api
+17:54:26 extractionshooterserver-loadtest-run-17589e2eaf77 cpu=13.68% mem=566.1MiB / 7.654GiB
+17:54:26 extractionshooterserver-postgres-1 cpu=25.51% mem=205.2MiB / 7.654GiB
+17:54:26 extractionshooterserver-elasticmq-1 cpu=0.49% mem=22.71MiB / 7.654GiB
+17:54:26 ps 16782   9.2 212336 /Users/bradleymaxwell/Desktop/Projects/Web Dev/ExtractionShooter.Server/ExtractionShooter.Server.GameHost/bin/Release/net8.0/ExtractionShooter.Server.GameHost
+17:54:26 ps 16783  25.8 210112 /Users/bradleymaxwell/Desktop/Projects/Web Dev/ExtractionShooter.Server/ExtractionShooter.Server.Api/bin/Release/net8.0/ExtractionShooter.Server.Api
+17:54:38 extractionshooterserver-loadtest-run-17589e2eaf77 cpu=15.99% mem=566.8MiB / 7.654GiB
+17:54:38 extractionshooterserver-postgres-1 cpu=12.04% mem=205.3MiB / 7.654GiB
+17:54:38 extractionshooterserver-elasticmq-1 cpu=0.73% mem=22.71MiB / 7.654GiB
+17:54:38 ps 16782  10.4 212368 /Users/bradleymaxwell/Desktop/Projects/Web Dev/ExtractionShooter.Server/ExtractionShooter.Server.GameHost/bin/Release/net8.0/ExtractionShooter.Server.GameHost
+17:54:38 ps 16783  17.5 210128 /Users/bradleymaxwell/Desktop/Projects/Web Dev/ExtractionShooter.Server/ExtractionShooter.Server.Api/bin/Release/net8.0/ExtractionShooter.Server.Api
+17:54:51 extractionshooterserver-loadtest-run-17589e2eaf77 cpu=9.04% mem=566.6MiB / 7.654GiB
+17:54:51 extractionshooterserver-postgres-1 cpu=2.88% mem=205.3MiB / 7.654GiB
+17:54:51 extractionshooterserver-elasticmq-1 cpu=1.70% mem=22.71MiB / 7.654GiB
+17:54:51 ps 16782   0.0 213264 /Users/bradleymaxwell/Desktop/Projects/Web Dev/ExtractionShooter.Server/ExtractionShooter.Server.GameHost/bin/Release/net8.0/ExtractionShooter.Server.GameHost
+17:54:51 ps 16783   2.6 210640 /Users/bradleymaxwell/Desktop/Projects/Web Dev/ExtractionShooter.Server/ExtractionShooter.Server.Api/bin/Release/net8.0/ExtractionShooter.Server.Api
+17:55:04 extractionshooterserver-loadtest-run-17589e2eaf77 cpu=7.61% mem=566.1MiB / 7.654GiB
+17:55:04 extractionshooterserver-postgres-1 cpu=1.24% mem=205.8MiB / 7.654GiB
+17:55:04 extractionshooterserver-elasticmq-1 cpu=1.58% mem=22.71MiB / 7.654GiB
+17:55:04 ps 16782   0.0 213584 /Users/bradleymaxwell/Desktop/Projects/Web Dev/ExtractionShooter.Server/ExtractionShooter.Server.GameHost/bin/Release/net8.0/ExtractionShooter.Server.GameHost
+17:55:04 ps 16783   1.0 210512 /Users/bradleymaxwell/Desktop/Projects/Web Dev/ExtractionShooter.Server/ExtractionShooter.Server.Api/bin/Release/net8.0/ExtractionShooter.Server.Api
+17:55:16 extractionshooterserver-loadtest-run-17589e2eaf77 cpu=4.00% mem=566.6MiB / 7.654GiB
+17:55:16 extractionshooterserver-postgres-1 cpu=0.87% mem=205.5MiB / 7.654GiB
+17:55:16 extractionshooterserver-elasticmq-1 cpu=1.63% mem=22.71MiB / 7.654GiB
+17:55:16 ps 16782   0.0 213360 /Users/bradleymaxwell/Desktop/Projects/Web Dev/ExtractionShooter.Server/ExtractionShooter.Server.GameHost/bin/Release/net8.0/ExtractionShooter.Server.GameHost
+17:55:16 ps 16783   0.3 210848 /Users/bradleymaxwell/Desktop/Projects/Web Dev/ExtractionShooter.Server/ExtractionShooter.Server.Api/bin/Release/net8.0/ExtractionShooter.Server.Api
+17:55:28 extractionshooterserver-loadtest-run-17589e2eaf77 cpu=2.39% mem=566.1MiB / 7.654GiB
+17:55:28 extractionshooterserver-postgres-1 cpu=0.83% mem=205.5MiB / 7.654GiB
+17:55:28 extractionshooterserver-elasticmq-1 cpu=1.50% mem=22.71MiB / 7.654GiB
+17:55:28 ps 16782   0.0 213344 /Users/bradleymaxwell/Desktop/Projects/Web Dev/ExtractionShooter.Server/ExtractionShooter.Server.GameHost/bin/Release/net8.0/ExtractionShooter.Server.GameHost
+17:55:28 ps 16783   0.2 210720 /Users/bradleymaxwell/Desktop/Projects/Web Dev/ExtractionShooter.Server/ExtractionShooter.Server.Api/bin/Release/net8.0/ExtractionShooter.Server.Api
+17:55:41 extractionshooterserver-loadtest-run-17589e2eaf77 cpu=1.21% mem=566.1MiB / 7.654GiB
+17:55:41 extractionshooterserver-postgres-1 cpu=0.55% mem=205.6MiB / 7.654GiB
+17:55:41 extractionshooterserver-elasticmq-1 cpu=0.82% mem=22.71MiB / 7.654GiB
+17:55:41 ps 16782   0.0 213296 /Users/bradleymaxwell/Desktop/Projects/Web Dev/ExtractionShooter.Server/ExtractionShooter.Server.GameHost/bin/Release/net8.0/ExtractionShooter.Server.GameHost
+17:55:41 ps 16783   1.6 210912 /Users/bradleymaxwell/Desktop/Projects/Web Dev/ExtractionShooter.Server/ExtractionShooter.Server.Api/bin/Release/net8.0/ExtractionShooter.Server.Api
+17:55:54 extractionshooterserver-loadtest-run-17589e2eaf77 cpu=1.27% mem=566.8MiB / 7.654GiB
+17:55:54 extractionshooterserver-postgres-1 cpu=0.88% mem=205.6MiB / 7.654GiB
+17:55:54 extractionshooterserver-elasticmq-1 cpu=1.39% mem=22.71MiB / 7.654GiB
+17:55:54 ps 16782   0.0 203520 /Users/bradleymaxwell/Desktop/Projects/Web Dev/ExtractionShooter.Server/ExtractionShooter.Server.GameHost/bin/Release/net8.0/ExtractionShooter.Server.GameHost
+17:55:54 ps 16783   2.1 183104 /Users/bradleymaxwell/Desktop/Projects/Web Dev/ExtractionShooter.Server/ExtractionShooter.Server.Api/bin/Release/net8.0/ExtractionShooter.Server.Api
+17:56:06 extractionshooterserver-loadtest-run-17589e2eaf77 cpu=0.88% mem=566.8MiB / 7.654GiB
+17:56:06 extractionshooterserver-postgres-1 cpu=1.63% mem=205.6MiB / 7.654GiB
+17:56:06 extractionshooterserver-elasticmq-1 cpu=0.91% mem=22.71MiB / 7.654GiB
+17:56:06 ps 16782   0.5 203520 /Users/bradleymaxwell/Desktop/Projects/Web Dev/ExtractionShooter.Server/ExtractionShooter.Server.GameHost/bin/Release/net8.0/ExtractionShooter.Server.GameHost
+17:56:06 ps 16783   1.0 183136 /Users/bradleymaxwell/Desktop/Projects/Web Dev/ExtractionShooter.Server/ExtractionShooter.Server.Api/bin/Release/net8.0/ExtractionShooter.Server.Api
+17:56:18 extractionshooterserver-loadtest-run-17589e2eaf77 cpu=1.67% mem=566.8MiB / 7.654GiB
+17:56:18 extractionshooterserver-postgres-1 cpu=0.88% mem=205.6MiB / 7.654GiB
+17:56:18 extractionshooterserver-elasticmq-1 cpu=0.62% mem=22.71MiB / 7.654GiB
+17:56:18 ps 16782   0.0 203520 /Users/bradleymaxwell/Desktop/Projects/Web Dev/ExtractionShooter.Server/ExtractionShooter.Server.GameHost/bin/Release/net8.0/ExtractionShooter.Server.GameHost
+17:56:18 ps 16783   1.8 183136 /Users/bradleymaxwell/Desktop/Projects/Web Dev/ExtractionShooter.Server/ExtractionShooter.Server.Api/bin/Release/net8.0/ExtractionShooter.Server.Api
+17:56:31 extractionshooterserver-loadtest-run-17589e2eaf77 cpu=1.66% mem=566.3MiB / 7.654GiB
+17:56:31 extractionshooterserver-postgres-1 cpu=0.79% mem=205.6MiB / 7.654GiB
+17:56:31 extractionshooterserver-elasticmq-1 cpu=0.88% mem=22.71MiB / 7.654GiB
+17:56:31 ps 16782   0.0 203328 /Users/bradleymaxwell/Desktop/Projects/Web Dev/ExtractionShooter.Server/ExtractionShooter.Server.GameHost/bin/Release/net8.0/ExtractionShooter.Server.GameHost
+17:56:31 ps 16783   3.9 185616 /Users/bradleymaxwell/Desktop/Projects/Web Dev/ExtractionShooter.Server/ExtractionShooter.Server.Api/bin/Release/net8.0/ExtractionShooter.Server.Api
+17:56:44 extractionshooterserver-loadtest-run-17589e2eaf77 cpu=2.32% mem=564.7MiB / 7.654GiB
+17:56:44 extractionshooterserver-postgres-1 cpu=0.74% mem=205.4MiB / 7.654GiB
+17:56:44 extractionshooterserver-elasticmq-1 cpu=1.52% mem=22.71MiB / 7.654GiB
+17:56:44 ps 16782   0.0 183488 /Users/bradleymaxwell/Desktop/Projects/Web Dev/ExtractionShooter.Server/ExtractionShooter.Server.GameHost/bin/Release/net8.0/ExtractionShooter.Server.GameHost
+17:56:44 ps 16783   3.0 185280 /Users/bradleymaxwell/Desktop/Projects/Web Dev/ExtractionShooter.Server/ExtractionShooter.Server.Api/bin/Release/net8.0/ExtractionShooter.Server.Api

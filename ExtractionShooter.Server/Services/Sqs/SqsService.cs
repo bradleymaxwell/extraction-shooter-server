@@ -33,20 +33,41 @@ public class SqsService
 
     /// <summary>
     /// Sends the messages in batches of 10 (the SQS maximum), all batches at once. Returns the messages SQS didn't
-    /// accept, including whole batches whose request failed; the rest were sent.
+    /// accept, including whole batches whose request failed; the rest were sent. Failures are logged as one error
+    /// for the whole call, not one per batch, so an SQS outage doesn't flood the logs.
     /// </summary>
     public async Task<IReadOnlyList<T>> SendMessageBatchAsync<T>(IReadOnlyList<T> messages, CancellationToken cancellationToken = default)
         where T : SqsMessage
     {
         var batches = messages
             .GroupBy(m => m.QueueName)
-            .SelectMany(queue => queue.Chunk(MaxMessagesPerBatch).Select(batch => (QueueName: queue.Key, Messages: batch)));
+            .SelectMany(queue => queue.Chunk(MaxMessagesPerBatch).Select(batch => (QueueName: queue.Key, Messages: batch)))
+            .ToList();
 
-        var failedPerBatch = await Task.WhenAll(batches.Select(batch => SendBatchAsync(batch.QueueName, batch.Messages, cancellationToken)));
-        return failedPerBatch.SelectMany(failed => failed).ToList();
+        var results = await Task.WhenAll(batches.Select(batch => SendBatchAsync(batch.QueueName, batch.Messages, cancellationToken)));
+        var failed = results.SelectMany(r => r.Failed).ToList();
+        if (failed.Count > 0)
+        {
+            // Each distinct reason with how many messages it failed, e.g. "HttpRequestException: Connection refused x120".
+            var reasons = results
+                .SelectMany(r => r.Reasons)
+                .GroupBy(reason => reason.Text)
+                .Select(group => $"{group.Key} x{group.Sum(reason => reason.MessageCount)}");
+            _logger.LogError(
+                results.Select(r => r.Exception).FirstOrDefault(ex => ex is not null),
+                "Failed to send {FailedCount} of {MessageCount} messages ({FailedBatchCount} of {BatchCount} batches) to queue {QueueNames}: {Reasons}",
+                failed.Count,
+                messages.Count,
+                results.Count(r => r.Failed.Count > 0),
+                batches.Count,
+                string.Join(", ", failed.Select(m => m.QueueName).Distinct()),
+                string.Join("; ", reasons));
+        }
+
+        return failed;
     }
 
-    private async Task<IReadOnlyList<T>> SendBatchAsync<T>(string queueName, T[] messages, CancellationToken cancellationToken)
+    private async Task<BatchResult<T>> SendBatchAsync<T>(string queueName, T[] messages, CancellationToken cancellationToken)
         where T : SqsMessage
     {
         try
@@ -61,20 +82,21 @@ public class SqsService
             };
 
             var response = await _client.SendMessageBatchAsync(request, cancellationToken);
-            var failed = response.Failed ?? [];
-            foreach (var entry in failed)
-            {
-                _logger.LogError("SQS rejected a message for queue {QueueName}: {Code} {Message}", queueName, entry.Code, entry.Message);
-            }
-
-            return failed.Select(entry => messages[int.Parse(entry.Id)]).ToList();
+            var rejected = response.Failed ?? [];
+            return new BatchResult<T>(
+                rejected.Select(entry => messages[int.Parse(entry.Id)]).ToList(),
+                rejected.Select(entry => new FailureReason($"{entry.Code}: {entry.Message}", 1)).ToList(),
+                null);
         }
         catch (Exception ex) when (ex is not OperationCanceledException || !cancellationToken.IsCancellationRequested)
         {
-            _logger.LogError(ex, "Failed to send a batch of {Count} messages to queue {QueueName}", messages.Length, queueName);
-            return messages;
+            return new BatchResult<T>(messages, [new FailureReason($"{ex.GetType().Name}: {ex.Message}", messages.Length)], ex);
         }
     }
+
+    private record FailureReason(string Text, int MessageCount);
+
+    private record BatchResult<T>(IReadOnlyList<T> Failed, IReadOnlyList<FailureReason> Reasons, Exception? Exception);
 
     /// <summary>
     /// Long-polls a queue for up to <paramref name="maxMessages"/> messages (SQS caps this at 10).

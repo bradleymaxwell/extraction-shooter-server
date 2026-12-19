@@ -1,17 +1,26 @@
 import http from 'k6/http';
 import { check, fail, sleep } from 'k6';
+import exec from 'k6/execution';
 import { Counter, Trend } from 'k6/metrics';
 import * as api from './lib/api.js';
 import { pickClaims, pickEquips, rollPartySize } from './lib/choices.js';
 
 const POLL_INTERVAL_SECONDS = 2;
-const MATCH_TIMEOUT_MS = 5 * 60 * 1000;
+// A match lasts ~30s; if its GameHost dies, the Api's stale-ticket cleanup frees the players after 2 min (checked every
+// 30s). Being in a match longer than this means the players were never freed. Time in the queue is capped by the
+// server: a party not matched within 30s is taken out of the queue (counted in queue_timeouts).
+const IN_MATCH_TIMEOUT_MS = 4 * 60 * 1000;
+const RAMP = __ENV.RAMP || '2m';
+const HOLD = __ENV.HOLD || '10m';
+// Parties stop queueing once the ramp-down starts: with fewer parties left, the last ones queued can't fill a match.
+const STOP_QUEUEING_AFTER_MS = parseDurationMs(RAMP) + parseDurationMs(HOLD);
 
 const matchmakingWait = new Trend('matchmaking_wait', true); // queued -> in a match
 const matchCycle = new Trend('match_cycle', true); // queued -> free again (match settled)
 const itemsClaimed = new Counter('items_claimed');
 const equips = new Counter('equips');
-const matchTimeouts = new Counter('match_timeouts');
+const matchTimeouts = new Counter('match_timeouts'); // in a match for longer than IN_MATCH_TIMEOUT_MS
+const queueTimeouts = new Counter('queue_timeouts'); // taken out of the queue by the server without a match
 // The party is only sent to claim, equip or queue once the status says idle, so a 409 there is unexpected.
 const unexpectedConflicts = new Counter('unexpected_conflicts');
 
@@ -21,8 +30,8 @@ export const options = {
       executor: 'ramping-vus',
       startVUs: 0,
       stages: [
-        { duration: __ENV.RAMP || '2m', target: Number(__ENV.PARTIES || 50) },
-        { duration: __ENV.HOLD || '10m', target: Number(__ENV.PARTIES || 50) },
+        { duration: RAMP, target: Number(__ENV.PARTIES || 50) },
+        { duration: HOLD, target: Number(__ENV.PARTIES || 50) },
         { duration: '1m', target: 0 },
       ],
       // Let parties in a match finish their cycle rather than cutting them off mid-match.
@@ -60,6 +69,11 @@ export function setup() {
 let party = null;
 
 export default function (data) {
+  if (exec.instance.currentTestRunDuration >= STOP_QUEUEING_AFTER_MS) {
+    sleep(5);
+    return;
+  }
+
   if (party === null) {
     party = createParty();
   }
@@ -120,19 +134,29 @@ function playMatch() {
   let matchedAt = null;
 
   // Poll even if queueing failed, so the party only moves on once it's actually free.
-  while (Date.now() - queuedAt < MATCH_TIMEOUT_MS) {
+  let timedOut = false;
+  while (true) {
     sleep(POLL_INTERVAL_SECONDS);
     const status = api.getMatchStatus(party[0]).json('status');
     if (status === 'inMatch' && matchedAt === null) {
       matchedAt = Date.now();
       if (queued) matchmakingWait.add(matchedAt - queuedAt);
     } else if (status === 'idle') {
-      if (queued) matchCycle.add(Date.now() - queuedAt);
+      if (queued && matchedAt === null) {
+        // Free again without ever being in a match: the server timed the party out of the queue.
+        queueTimeouts.add(1);
+      } else if (queued) {
+        matchCycle.add(Date.now() - queuedAt);
+      }
       return;
     }
-  }
 
-  matchTimeouts.add(1);
+    // Counted once, then keep polling: moving on while still in a match would only cause 409s.
+    if (!timedOut && matchedAt !== null && Date.now() - matchedAt > IN_MATCH_TIMEOUT_MS) {
+      timedOut = true;
+      matchTimeouts.add(1);
+    }
+  }
 }
 
 function expectOk(response, action) {
@@ -141,4 +165,14 @@ function expectOk(response, action) {
     unexpectedConflicts.add(1, { action });
   }
   return ok;
+}
+
+/** Milliseconds in a k6-style duration such as '90s', '3m' or '1h30m'. */
+function parseDurationMs(duration) {
+  const unitsMs = { ms: 1, s: 1000, m: 60 * 1000, h: 60 * 60 * 1000 };
+  let total = 0;
+  for (const [, amount, unit] of duration.matchAll(/(\d+(?:\.\d+)?)(ms|s|m|h)/g)) {
+    total += Number(amount) * unitsMs[unit];
+  }
+  return total;
 }

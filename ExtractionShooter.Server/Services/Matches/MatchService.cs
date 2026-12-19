@@ -1,7 +1,9 @@
+using System.Diagnostics;
 using ExtractionShooter.Server.Infrastructure;
 using ExtractionShooter.Server.Services.Inbox;
 using ExtractionShooter.Server.Services.Sqs;
 using ExtractionShooter.Server.Services.Stash;
+using Microsoft.Extensions.Logging;
 
 namespace ExtractionShooter.Server.Services.Matches;
 
@@ -15,6 +17,8 @@ public class MatchService
     private static readonly TimeSpan ExtendedToleranceWait = TimeSpan.FromSeconds(20);
     private const int BaseLoadoutScoreSpreadTolerance = 350;
     private const int ExtendedLoadoutScoreSpreadTolerance = 700;
+    // A party that hasn't been matched this long after queueing times out and leaves the queue.
+    private static readonly TimeSpan MaxQueueTime = TimeSpan.FromSeconds(30);
     // Matches last 30s; if a GameHost hasn't deleted its tickets well after that, assume it died and free the players.
     private static readonly TimeSpan StaleMatchedTicketAge = TimeSpan.FromMinutes(2);
     private readonly MatchRepository _matchRepository;
@@ -23,6 +27,7 @@ public class MatchService
     private readonly DatabaseTransactionFactory _databaseTransactionFactory;
     private readonly ItemCatalog _itemCatalog;
     private readonly SqsService _sqsService;
+    private readonly ILogger<MatchService> _logger;
 
     public MatchService(
         MatchRepository matchRepository,
@@ -30,7 +35,8 @@ public class MatchService
         InboxRepository inboxRepository,
         DatabaseTransactionFactory databaseTransactionFactory,
         ItemCatalog itemCatalog,
-        SqsService sqsService)
+        SqsService sqsService,
+        ILogger<MatchService> logger)
     {
         _matchRepository = matchRepository;
         _stashRepository = stashRepository;
@@ -38,6 +44,7 @@ public class MatchService
         _databaseTransactionFactory = databaseTransactionFactory;
         _itemCatalog = itemCatalog;
         _sqsService = sqsService;
+        _logger = logger;
     }
     
     /// <summary>
@@ -126,13 +133,18 @@ public class MatchService
             return;
         }
 
+        var stopwatch = Stopwatch.StartNew();
         var now = DateTime.UtcNow;
         var matches = AssembleMatches(tickets, now);
-        if (matches.Count == 0)
+        var assembleTime = stopwatch.Elapsed;
+        // Tickets still unmatched after this tick's matching that queued before this time leave the queue.
+        var queueTimeoutCutoff = now - MaxQueueTime;
+        var anyTimedOut = tickets.Any(t => t.JoinedAt < queueTimeoutCutoff);
+        if (matches.Count == 0 && !anyTimedOut)
         {
             return;
         }
-        
+
         var messages = matches
             .Select(match => new CreateMatchMessage(
                 Guid.NewGuid(),
@@ -147,15 +159,54 @@ public class MatchService
         var assignments = messages
             .SelectMany(m => m.Teams.Select(team => (team.TicketId, m.MatchId)))
             .ToList();
-        await MatchRepository.MarkTicketsMatchedAsync(assignments, transaction);
-
-        var failed = await _sqsService.SendMessageBatchAsync(messages, stoppingToken);
-        if (failed.Count > 0)
+        IReadOnlyList<CreateMatchMessage> failed = [];
+        var markTime = assembleTime;
+        var publishTime = assembleTime;
+        if (messages.Count > 0)
         {
-            await MatchRepository.UnmarkTicketsMatchedAsync(failed.Select(m => m.MatchId), transaction);
+            await MatchRepository.MarkTicketsMatchedAsync(assignments, transaction);
+            markTime = stopwatch.Elapsed;
+
+            failed = await _sqsService.SendMessageBatchAsync(messages, stoppingToken);
+            publishTime = stopwatch.Elapsed;
+            if (failed.Count > 0)
+            {
+                await MatchRepository.UnmarkTicketsMatchedAsync(failed.Select(m => m.MatchId), transaction);
+            }
         }
 
+        // After matching, so a ticket gets every chance to match before it times out; tickets just matched are no
+        // longer queued, so they're kept.
+        var timedOutCount = anyTimedOut
+            ? await MatchRepository.DeleteQueuedTicketsJoinedBeforeAsync(MapId, queueTimeoutCutoff, transaction)
+            : 0;
+
         await transaction.CommitAsync();
+
+        _logger.LogInformation(
+            "Queue tick: {TicketCount} tickets, {MatchCount} matches ({MatchedTicketCount} tickets), {FailedCount} failed to publish, " +
+            "{TimedOutCount} tickets timed out; assemble {AssembleMs:F1}ms, mark {MarkMs:F1}ms, publish {PublishMs:F1}ms, total {TotalMs:F1}ms",
+            tickets.Count,
+            messages.Count - failed.Count,
+            assignments.Count - failed.Sum(m => m.Teams.Count),
+            failed.Count,
+            timedOutCount,
+            assembleTime.TotalMilliseconds,
+            (markTime - assembleTime).TotalMilliseconds,
+            (publishTime - markTime).TotalMilliseconds,
+            stopwatch.Elapsed.TotalMilliseconds);
+
+        if (_logger.IsEnabled(LogLevel.Debug))
+        {
+            var failedIds = failed.Select(m => m.MatchId).ToHashSet();
+            foreach (var message in messages.Where(m => !failedIds.Contains(m.MatchId)))
+            {
+                _logger.LogDebug(
+                    "Published match {MatchId} with tickets {TicketIds}",
+                    message.MatchId,
+                    string.Join(",", message.Teams.Select(t => t.TicketId)));
+            }
+        }
     }
 
     /// <summary>
@@ -165,21 +216,21 @@ public class MatchService
     /// </summary>
     private static List<List<MatchQueueTicket>> AssembleMatches(IReadOnlyList<MatchQueueTicket> tickets, DateTime now)
     {
-        var byScore = tickets.OrderBy(t => t.LoadoutScore).ToArray();
-        var tolerances = byScore.Select(t => GetSpreadTolerance(t, now)).ToArray();
+        var ticketsOrderedByScore = tickets.OrderBy(t => t.LoadoutScore).ToArray();
+        var tolerances = ticketsOrderedByScore.Select(t => GetSpreadTolerance(t, now)).ToArray();
 
         // Unmatched tickets form a doubly linked list in score order, so walking outwards from an anchor skips
         // tickets already taken by earlier matches. -1 means no neighbour.
-        var previous = new int[byScore.Length];
-        var next = new int[byScore.Length];
-        for (var i = 0; i < byScore.Length; i++)
+        var previous = new int[ticketsOrderedByScore.Length];
+        var next = new int[ticketsOrderedByScore.Length];
+        for (var i = 0; i < ticketsOrderedByScore.Length; i++)
         {
             previous[i] = i - 1;
-            next[i] = i + 1 < byScore.Length ? i + 1 : -1;
+            next[i] = i + 1 < ticketsOrderedByScore.Length ? i + 1 : -1;
         }
 
-        var matched = new bool[byScore.Length];
-        var anchorOrder = Enumerable.Range(0, byScore.Length).OrderBy(i => byScore[i].JoinedAt);
+        var matched = new bool[ticketsOrderedByScore.Length];
+        var anchorOrder = Enumerable.Range(0, ticketsOrderedByScore.Length).OrderBy(i => ticketsOrderedByScore[i].JoinedAt);
         var matches = new List<List<MatchQueueTicket>>();
         foreach (var anchor in anchorOrder)
         {
@@ -188,7 +239,7 @@ public class MatchService
                 continue;
             }
 
-            var members = TryBuildMatch(anchor, byScore, tolerances, previous, next);
+            var members = TryBuildMatch(anchor, ticketsOrderedByScore, tolerances, previous, next);
             if (members is null)
             {
                 continue;
@@ -200,7 +251,7 @@ public class MatchService
                 Unlink(member, previous, next);
             }
 
-            matches.Add(members.Select(i => byScore[i]).ToList());
+            matches.Add(members.Select(i => ticketsOrderedByScore[i]).ToList());
         }
 
         return matches;

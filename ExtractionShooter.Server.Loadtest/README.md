@@ -5,7 +5,11 @@ that loops:
 
 1. claim the best inbox items that fit, then equip the best item per slot type (for each member);
 2. queue together;
-3. poll `GET /match/status` until the match has settled, then go again.
+3. poll `GET /match/status` until the match has settled, or until the server times the party out of the queue
+   (not matched within 30s), then go again.
+
+Once the ramp-down starts, parties finish the match they're in but don't queue again: the last few parties left
+wouldn't have enough players to fill a match.
 
 ## Running locally
 
@@ -25,4 +29,4 @@ docker compose run --rm --build -e PARTIES=10 -e RAMP=10s -e HOLD=2m loadtest
 | `HOLD` | `10m` | Time at peak |
 
 Custom metrics: `matchmaking_wait` (queued → in a match), `match_cycle` (queued → free again), `items_claimed`,
-`equips`, `match_timeouts`, `unexpected_conflicts`. HTTP metrics are tagged per endpoint with `name`.
+`equips`, `match_timeouts` (in a match for over 4 min, i.e. never freed), `queue_timeouts` (left the queue unmatched after 30s), `unexpected_conflicts`. HTTP metrics are tagged per endpoint with `name`.

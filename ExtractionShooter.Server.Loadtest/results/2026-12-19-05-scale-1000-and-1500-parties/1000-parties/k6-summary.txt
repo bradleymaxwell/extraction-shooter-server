@@ -1,0 +1,818 @@
+ Container extractionshooterserver-postgres-1  Running
+ Container extractionshooterserver-queue-reset-1  Created
+ Container extractionshooterserver-queue-reset-1  Starting
+ Container extractionshooterserver-queue-reset-1  Started
+Compose now can delegate build to bake for better performances
+Just set COMPOSE_BAKE=true
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [loadtest internal] load build definition from Dockerfile
+#1 transferring dockerfile: 163B done
+#1 DONE 0.0s
+
+#2 [loadtest internal] load metadata for docker.io/grafana/k6:latest
+#2 DONE 0.0s
+
+#3 [loadtest internal] load .dockerignore
+#3 transferring context: 86B done
+#3 DONE 0.0s
+
+#4 [loadtest internal] load build context
+#4 transferring context: 469B done
+#4 DONE 0.0s
+
+#5 [loadtest 1/3] FROM docker.io/grafana/k6:latest@sha256:3d8e5c7f1d53ec59408c2ffbd9943602a0985ffcbd4a2430ec00f3ffca89796e
+#5 resolve docker.io/grafana/k6:latest@sha256:3d8e5c7f1d53ec59408c2ffbd9943602a0985ffcbd4a2430ec00f3ffca89796e
+#5 resolve docker.io/grafana/k6:latest@sha256:3d8e5c7f1d53ec59408c2ffbd9943602a0985ffcbd4a2430ec00f3ffca89796e 0.8s done
+#5 DONE 0.8s
+
+#6 [loadtest 2/3] WORKDIR /scripts
+#6 CACHED
+
+#7 [loadtest 3/3] COPY . .
+#7 CACHED
+
+#8 [loadtest] exporting to image
+#8 exporting layers done
+#8 exporting manifest sha256:9bac30f86675841ac450912a0977875fc5114850b84c2bb96a896cda83860453 done
+#8 exporting config sha256:449a67ba1549d8889d1692af2aac257055546e0eb367520733a62dcde1f49de1 done
+#8 exporting attestation manifest sha256:566e35fb781d40a2baf19867a41d4d87402dec7964000153d851d2f394b85eb0 0.0s done
+#8 exporting manifest list sha256:f8025c8c736b083bb546dab707f531aa3f08cb2ae119d8e32d628feb9b415f41 done
+#8 naming to docker.io/library/extractionshooterserver-loadtest:latest done
+#8 unpacking to docker.io/library/extractionshooterserver-loadtest:latest done
+#8 DONE 0.0s
+
+#9 [loadtest] resolving provenance for metadata file
+#9 DONE 0.0s
+
+         /\      Grafana   /‾‾/  
+    /\  /  \     |\  __   /  /   
+   /  \/    \    | |/ /  /   ‾‾\ 
+  /          \   |   (  |  (‾)  |
+ / __________ \  |_|\_\  \_____/ 
+
+
+     execution: local
+        script: scenario.js
+        output: -
+
+     scenarios: (100.00%) 1 scenario, 1000 max VUs, 13m0s max duration (incl. graceful stop):
+              * parties: Up to 1000 looping VUs for 8m0s over 3 stages (gracefulRampDown: 5m0s, gracefulStop: 5m0s)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+parties ↓ [ 100% ] 0044/1000 VUs  8m0s
+
+parties ↓ [ 100% ] 0044/1000 VUs  8m0s
+
+parties ↓ [ 100% ] 0044/1000 VUs  8m0s
+
+parties ↓ [ 100% ] 0044/1000 VUs  8m0s
+
+parties ↓ [ 100% ] 0044/1000 VUs  8m0s
+
+parties ↓ [ 100% ] 0044/1000 VUs  8m0s
+
+parties ↓ [ 100% ] 0044/1000 VUs  8m0s
+
+parties ↓ [ 100% ] 0044/1000 VUs  8m0s
+
+parties ↓ [ 100% ] 0044/1000 VUs  8m0s
+
+parties ↓ [ 100% ] 0044/1000 VUs  8m0s
+
+parties ↓ [ 100% ] 0044/1000 VUs  8m0s
+
+parties ↓ [ 100% ] 0044/1000 VUs  8m0s
+
+parties ↓ [ 100% ] 0044/1000 VUs  8m0s
+
+parties ↓ [ 100% ] 0044/1000 VUs  8m0s
+
+parties ↓ [ 100% ] 0044/1000 VUs  8m0s
+
+parties ↓ [ 100% ] 0044/1000 VUs  8m0s
+
+parties ↓ [ 100% ] 0044/1000 VUs  8m0s
+
+parties ↓ [ 100% ] 0044/1000 VUs  8m0s
+
+parties ↓ [ 100% ] 0044/1000 VUs  8m0s
+
+parties ↓ [ 100% ] 0044/1000 VUs  8m0s
+
+parties ↓ [ 100% ] 0044/1000 VUs  8m0s
+
+parties ↓ [ 100% ] 0044/1000 VUs  8m0s
+
+parties ↓ [ 100% ] 0044/1000 VUs  8m0s
+
+parties ↓ [ 100% ] 0044/1000 VUs  8m0s
+
+parties ↓ [ 100% ] 0044/1000 VUs  8m0s
+
+parties ↓ [ 100% ] 0044/1000 VUs  8m0s
+
+parties ↓ [ 100% ] 0044/1000 VUs  8m0s
+
+parties ↓ [ 100% ] 0044/1000 VUs  8m0s
+
+parties ↓ [ 100% ] 0044/1000 VUs  8m0s
+
+parties ↓ [ 100% ] 0044/1000 VUs  8m0s
+
+parties ↓ [ 100% ] 0044/1000 VUs  8m0s
+
+parties ↓ [ 100% ] 0044/1000 VUs  8m0s
+
+parties ↓ [ 100% ] 0044/1000 VUs  8m0s
+
+parties ↓ [ 100% ] 0044/1000 VUs  8m0s
+
+parties ↓ [ 100% ] 0044/1000 VUs  8m0s
+
+parties ↓ [ 100% ] 0044/1000 VUs  8m0s
+
+parties ↓ [ 100% ] 0044/1000 VUs  8m0s
+
+parties ↓ [ 100% ] 0044/1000 VUs  8m0s
+
+parties ↓ [ 100% ] 0044/1000 VUs  8m0s
+
+parties ↓ [ 100% ] 0044/1000 VUs  8m0s
+
+parties ↓ [ 100% ] 0044/1000 VUs  8m0s
+
+parties ↓ [ 100% ] 0044/1000 VUs  8m0s
+
+parties ↓ [ 100% ] 0044/1000 VUs  8m0s
+
+parties ↓ [ 100% ] 0044/1000 VUs  8m0s
+
+parties ↓ [ 100% ] 0044/1000 VUs  8m0s
+
+parties ↓ [ 100% ] 0044/1000 VUs  8m0s
+
+parties ↓ [ 100% ] 0044/1000 VUs  8m0s
+
+parties ↓ [ 100% ] 0044/1000 VUs  8m0s
+
+parties ↓ [ 100% ] 0044/1000 VUs  8m0s
+
+parties ↓ [ 100% ] 0044/1000 VUs  8m0s
+
+parties ↓ [ 100% ] 0044/1000 VUs  8m0s
+
+parties ↓ [ 100% ] 0044/1000 VUs  8m0s
+
+parties ↓ [ 100% ] 0044/1000 VUs  8m0s
+
+parties ↓ [ 100% ] 0044/1000 VUs  8m0s
+
+parties ↓ [ 100% ] 0044/1000 VUs  8m0s
+
+parties ↓ [ 100% ] 0044/1000 VUs  8m0s
+
+parties ↓ [ 100% ] 0044/1000 VUs  8m0s
+
+parties ↓ [ 100% ] 0044/1000 VUs  8m0s
+
+parties ↓ [ 100% ] 0044/1000 VUs  8m0s
+
+parties ↓ [ 100% ] 0044/1000 VUs  8m0s
+
+parties ↓ [ 100% ] 0044/1000 VUs  8m0s
+
+parties ↓ [ 100% ] 0044/1000 VUs  8m0s
+
+parties ↓ [ 100% ] 0044/1000 VUs  8m0s
+
+parties ↓ [ 100% ] 0044/1000 VUs  8m0s
+
+parties ↓ [ 100% ] 0044/1000 VUs  8m0s
+
+parties ↓ [ 100% ] 0044/1000 VUs  8m0s
+
+parties ↓ [ 100% ] 0044/1000 VUs  8m0s
+
+parties ↓ [ 100% ] 0044/1000 VUs  8m0s
+
+parties ↓ [ 100% ] 0044/1000 VUs  8m0s
+
+parties ↓ [ 100% ] 0044/1000 VUs  8m0s
+
+parties ↓ [ 100% ] 0044/1000 VUs  8m0s
+
+parties ↓ [ 100% ] 0044/1000 VUs  8m0s
+
+parties ↓ [ 100% ] 0044/1000 VUs  8m0s
+
+parties ↓ [ 100% ] 0044/1000 VUs  8m0s
+
+parties ↓ [ 100% ] 0044/1000 VUs  8m0s
+
+parties ↓ [ 100% ] 0044/1000 VUs  8m0s
+
+parties ↓ [ 100% ] 0044/1000 VUs  8m0s
+
+parties ↓ [ 100% ] 0044/1000 VUs  8m0s
+
+parties ↓ [ 100% ] 0044/1000 VUs  8m0s
+
+parties ↓ [ 100% ] 0044/1000 VUs  8m0s
+
+parties ↓ [ 100% ] 0044/1000 VUs  8m0s
+
+parties ↓ [ 100% ] 0044/1000 VUs  8m0s
+
+parties ↓ [ 100% ] 0044/1000 VUs  8m0s
+
+parties ↓ [ 100% ] 0044/1000 VUs  8m0s
+
+parties ↓ [ 100% ] 0044/1000 VUs  8m0s
+
+parties ↓ [ 100% ] 0044/1000 VUs  8m0s
+
+parties ↓ [ 100% ] 0044/1000 VUs  8m0s
+
+parties ↓ [ 100% ] 0044/1000 VUs  8m0s
+
+parties ↓ [ 100% ] 0044/1000 VUs  8m0s
+
+parties ↓ [ 100% ] 0044/1000 VUs  8m0s
+
+parties ↓ [ 100% ] 0044/1000 VUs  8m0s
+
+parties ↓ [ 100% ] 0044/1000 VUs  8m0s
+
+parties ↓ [ 100% ] 0044/1000 VUs  8m0s
+
+parties ↓ [ 100% ] 0044/1000 VUs  8m0s
+
+
+  █ THRESHOLDS 
+
+    http_req_duration{name:GET /inbox}
+    ✓ 'p(95)<300' p(95)=1.46ms
+
+    http_req_duration{name:GET /items}
+    ✓ 'p(95)<300' p(95)=47.45ms
+
+    http_req_duration{name:GET /match/status}
+    ✓ 'p(95)<300' p(95)=2.77ms
+
+    http_req_duration{name:GET /stash}
+    ✓ 'p(95)<300' p(95)=1.3ms
+
+    http_req_duration{name:POST /inbox/claim}
+    ✓ 'p(95)<300' p(95)=0s
+
+    http_req_duration{name:POST /match}
+    ✓ 'p(95)<300' p(95)=3.35ms
+
+    http_req_duration{name:POST /stash}
+    ✓ 'p(95)<300' p(95)=3.25ms
+
+    http_req_duration{name:POST /user}
+    ✓ 'p(95)<300' p(95)=6.06ms
+
+    http_req_failed
+    ✓ 'rate<0.01' rate=0.00%
+
+    match_timeouts
+    ✗ 'count==0' count=2
+
+    matchmaking_wait
+    ✓ 'p(95)<30000' p(95)=2s
+
+    unexpected_conflicts
+    ✓ 'count==0' count=0
+
+
+  █ TOTAL RESULTS 
+
+    checks_total.......: 26487   46.139381/s
+    checks_succeeded...: 100.00% 26487 out of 26487
+    checks_failed......: 0.00%   0 out of 26487
+
+    ✓ user created
+    ✓ queue succeeded
+    ✓ equip succeeded
+
+    CUSTOM
+    equips.........................: 13834  24.09832/s
+    match_cycle....................: avg=32.07s   min=30.02s   med=32.04s   max=1m56s   p(90)=32.06s  p(95)=32.08s  p(99)=34.04s 
+    match_timeouts.................: 2      0.003484/s
+    matchmaking_wait...............: avg=2.09s    min=2s       med=2s       max=1m28s   p(90)=2s      p(95)=2s      p(99)=4s     
+    unexpected_conflicts...........: 0      0/s
+
+    HTTP
+    http_req_duration..............: avg=1.49ms   min=441.62µs med=1.15ms   max=77.82ms p(90)=2.29ms  p(95)=2.87ms  p(99)=7.35ms 
+      { expected_response:true }...: avg=1.49ms   min=441.62µs med=1.15ms   max=77.82ms p(90)=2.29ms  p(95)=2.87ms  p(99)=7.35ms 
+      { name:GET /inbox }..........: avg=926.4µs  min=441.62µs med=803.04µs max=46.99ms p(90)=1.22ms  p(95)=1.46ms  p(99)=2.52ms 
+      { name:GET /items }..........: avg=47.45ms  min=47.45ms  med=47.45ms  max=47.45ms p(90)=47.45ms p(95)=47.45ms p(99)=47.45ms
+      { name:GET /match/status }...: avg=1.49ms   min=541.12µs med=1.16ms   max=49.89ms p(90)=2ms     p(95)=2.77ms  p(99)=8.37ms 
+      { name:GET /stash }..........: avg=889.11µs min=465.62µs med=808.1µs  max=43ms    p(90)=1.12ms  p(95)=1.3ms   p(99)=1.96ms 
+      { name:POST /inbox/claim }...: avg=0s       min=0s       med=0s       max=0s      p(90)=0s      p(95)=0s      p(99)=0s     
+      { name:POST /match }.........: avg=2.37ms   min=1.38ms   med=2.22ms   max=77.82ms p(90)=2.94ms  p(95)=3.35ms  p(99)=5.03ms 
+      { name:POST /stash }.........: avg=2.31ms   min=1.33ms   med=2.15ms   max=61.21ms p(90)=2.87ms  p(95)=3.25ms  p(99)=4.8ms  
+      { name:POST /user }..........: avg=3.32ms   min=1.24ms   med=2.86ms   max=38.48ms p(90)=4.78ms  p(95)=6.06ms  p(99)=11.5ms 
+    http_req_failed................: 0.00%  0 out of 239942
+    http_reqs......................: 239942 417.970149/s
+
+    EXECUTION
+    iteration_duration.............: avg=27.54s   min=5s       med=34.34s   max=5m5s    p(90)=36.54s  p(95)=36.82s  p(99)=37.04s 
+    iterations.....................: 14336  24.972785/s
+    vus............................: 1      min=1           max=1000
+    vus_max........................: 1000   min=1000        max=1000
+
+    NETWORK
+    data_received..................: 48 MB  83 kB/s
+    data_sent......................: 34 MB  60 kB/s
+
+
+
+
+parties ✓ [ 100% ] 0000/1000 VUs  8m0s
+time="2026-12-19T17:56:54Z" level=error msg="thresholds on metrics 'match_timeouts' have been crossed"
+exit status 99
+exit: 99

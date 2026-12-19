@@ -143,6 +143,18 @@ public class MatchRepository
             transaction.NpgsqlTransaction);
     }
 
+    /// <summary>
+    /// Deletes the map's tickets that are still queued and joined before <paramref name="cutoff"/>, freeing their
+    /// players. Returns how many tickets were deleted.
+    /// </summary>
+    public static async Task<int> DeleteQueuedTicketsJoinedBeforeAsync(string mapId, DateTime cutoff, DatabaseTransaction transaction)
+    {
+        return await transaction.Connection.ExecuteAsync(
+            "DELETE FROM match_tickets WHERE map_id = @MapId AND match_id IS NULL AND joined_at < @Cutoff",
+            new { MapId = mapId, Cutoff = cutoff },
+            transaction.NpgsqlTransaction);
+    }
+
     /// <summary>Deletes the tickets and their players, so those players can queue again.</summary>
     public async Task DeleteTicketsAsync(IEnumerable<Guid> ticketIds)
     {

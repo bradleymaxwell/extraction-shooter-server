@@ -1,0 +1,11 @@
+17:32:11 servers up
+17:32:11 k6 started
+17:35:11 stopping elasticmq
+17:35:21 elasticmq stopped
+17:35:52 elasticmq started
+17:38:22 killing gamehost
+17:38:22 gamehost killed
+17:38:32 gamehost restarting
+17:40:22 second api starting on 5012
+17:46:17 k6 finished
+17:46:17 done
