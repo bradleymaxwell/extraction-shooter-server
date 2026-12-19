@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <!-- AWS CDK app: `cdk synth` / `cdk deploy` run this (see cdk.json). -->
+    <PropertyGroup>
+        <OutputType>Exe</OutputType>
+        <TargetFramework>net8.0</TargetFramework>
+        <Nullable>enable</Nullable>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <!-- Roll forward to future major versions of the netcoreapp as needed -->
+        <RollForward>Major</RollForward>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <PackageReference Include="Amazon.CDK.Lib" Version="[2.279.0,3.0.0)" />
+        <PackageReference Include="Constructs" Version="10.*" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <ProjectReference Include="..\ExtractionShooter.Server\ExtractionShooter.Server.csproj" />
+    </ItemGroup>
+
+</Project>
