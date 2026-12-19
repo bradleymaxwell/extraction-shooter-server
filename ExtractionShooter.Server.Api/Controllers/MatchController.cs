@@ -1,5 +1,6 @@
 using ExtractionShooter.Server.Api.Contracts;
 using ExtractionShooter.Server.Services.Matches;
+using System.Text.Json;
 using Microsoft.AspNetCore.Mvc;
 
 namespace ExtractionShooter.Server.Api.Controllers;
@@ -24,5 +25,13 @@ public class MatchController : ControllerBase
         }
 
         return Ok();
+    }
+
+    // TODO: take the user ID from the authenticated user rather than the request
+    [HttpGet("status", Name = "match-status")]
+    public async Task<IActionResult> GetStatus([FromQuery] string userId)
+    {
+        var status = await _matchService.GetStatusAsync(userId);
+        return Ok(new MatchStatusResponse(JsonNamingPolicy.CamelCase.ConvertName(status.ToString())));
     }
 }

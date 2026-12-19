@@ -53,6 +53,28 @@ public class MatchRepository
         }
     }
 
+    /// <summary>Idle if the player has no ticket, Queued if their ticket isn't matched yet, otherwise InMatch.</summary>
+    public async Task<MatchStatus> GetPlayerStatusAsync(string userId)
+    {
+        await using var connection = await _dataSource.OpenConnectionAsync();
+        // No row: no ticket. Otherwise whether the ticket has been matched.
+        var isMatched = await connection.QuerySingleOrDefaultAsync<bool?>(
+            """
+            SELECT t.match_id IS NOT NULL
+            FROM match_ticket_players p
+            JOIN match_tickets t ON t.id = p.ticket_id
+            WHERE p.user_id = @UserId
+            """,
+            new { UserId = userId });
+
+        return isMatched switch
+        {
+            null => MatchStatus.Idle,
+            false => MatchStatus.Queued,
+            true => MatchStatus.InMatch
+        };
+    }
+
     /// <summary>True if the player is on a ticket, i.e. queued or in a match.</summary>
     public static async Task<bool> IsPlayerMatchLockedAsync(string userId, DatabaseTransaction transaction)
     {
@@ -86,7 +108,7 @@ public class MatchRepository
         return rows.Select(r => r.ToTicket()).ToList();
     }
 
-    public async Task<IReadOnlyList<MatchQueueTicket>> GetTicketsWithinLoadoutScoreRangeAsync(string mapId, double minScore, double maxScore, int limit)
+    public async Task<IReadOnlyList<MatchQueueTicket>> GetTicketsWithinLoadoutScoreRangeAsync(string mapId, int minScore, int maxScore, int limit)
     {
         await using var connection = await _dataSource.OpenConnectionAsync();
         var rows = await connection.QueryAsync<TicketRow>(

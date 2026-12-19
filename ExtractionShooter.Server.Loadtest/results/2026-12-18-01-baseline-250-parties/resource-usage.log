@@ -1,0 +1,355 @@
+21:36:42 extractionshooterserver-loadtest-run-e57a1e9a761b cpu=14.45% mem=75.32MiB / 7.654GiB
+21:36:42 extractionshooterserver-postgres-1 cpu=2.48% mem=66.75MiB / 7.654GiB
+21:36:42 extractionshooterserver-elasticmq-1 cpu=0.73% mem=113.5MiB / 7.654GiB
+21:36:54 extractionshooterserver-loadtest-run-e57a1e9a761b cpu=6.35% mem=74.91MiB / 7.654GiB
+21:36:54 extractionshooterserver-postgres-1 cpu=3.31% mem=66.75MiB / 7.654GiB
+21:36:54 extractionshooterserver-elasticmq-1 cpu=0.90% mem=113.5MiB / 7.654GiB
+21:37:07 extractionshooterserver-loadtest-run-e57a1e9a761b cpu=5.24% mem=83.18MiB / 7.654GiB
+21:37:07 extractionshooterserver-postgres-1 cpu=5.32% mem=67.15MiB / 7.654GiB
+21:37:07 extractionshooterserver-elasticmq-1 cpu=1.81% mem=113.5MiB / 7.654GiB
+21:37:20 extractionshooterserver-loadtest-run-e57a1e9a761b cpu=6.52% mem=89MiB / 7.654GiB
+21:37:20 extractionshooterserver-postgres-1 cpu=5.12% mem=67.52MiB / 7.654GiB
+21:37:20 extractionshooterserver-elasticmq-1 cpu=1.26% mem=113.5MiB / 7.654GiB
+21:37:32 extractionshooterserver-loadtest-run-e57a1e9a761b cpu=5.73% mem=89.19MiB / 7.654GiB
+21:37:32 extractionshooterserver-postgres-1 cpu=5.74% mem=71.34MiB / 7.654GiB
+21:37:32 extractionshooterserver-elasticmq-1 cpu=2.05% mem=113.9MiB / 7.654GiB
+21:37:44 extractionshooterserver-loadtest-run-e57a1e9a761b cpu=6.17% mem=93.42MiB / 7.654GiB
+21:37:44 extractionshooterserver-postgres-1 cpu=4.97% mem=73.55MiB / 7.654GiB
+21:37:44 extractionshooterserver-elasticmq-1 cpu=1.11% mem=113.9MiB / 7.654GiB
+21:37:57 extractionshooterserver-loadtest-run-e57a1e9a761b cpu=6.36% mem=94.04MiB / 7.654GiB
+21:37:57 extractionshooterserver-postgres-1 cpu=7.42% mem=75.82MiB / 7.654GiB
+21:37:57 extractionshooterserver-elasticmq-1 cpu=1.80% mem=114.2MiB / 7.654GiB
+21:38:10 extractionshooterserver-loadtest-run-e57a1e9a761b cpu=7.64% mem=97.98MiB / 7.654GiB
+21:38:10 extractionshooterserver-postgres-1 cpu=6.71% mem=78.05MiB / 7.654GiB
+21:38:10 extractionshooterserver-elasticmq-1 cpu=1.23% mem=114.9MiB / 7.654GiB
+21:38:22 extractionshooterserver-loadtest-run-e57a1e9a761b cpu=8.43% mem=100.2MiB / 7.654GiB
+21:38:22 extractionshooterserver-postgres-1 cpu=9.06% mem=78.09MiB / 7.654GiB
+21:38:22 extractionshooterserver-elasticmq-1 cpu=1.45% mem=115.7MiB / 7.654GiB
+21:38:34 extractionshooterserver-loadtest-run-e57a1e9a761b cpu=9.25% mem=102.3MiB / 7.654GiB
+21:38:34 extractionshooterserver-postgres-1 cpu=9.77% mem=84.58MiB / 7.654GiB
+21:38:34 extractionshooterserver-elasticmq-1 cpu=0.88% mem=115.7MiB / 7.654GiB
+21:38:47 extractionshooterserver-loadtest-run-e57a1e9a761b cpu=7.67% mem=103.5MiB / 7.654GiB
+21:38:47 extractionshooterserver-postgres-1 cpu=8.05% mem=84.67MiB / 7.654GiB
+21:38:47 extractionshooterserver-elasticmq-1 cpu=1.03% mem=115.7MiB / 7.654GiB
+21:39:00 extractionshooterserver-loadtest-run-e57a1e9a761b cpu=8.60% mem=120.1MiB / 7.654GiB
+21:39:00 extractionshooterserver-postgres-1 cpu=10.34% mem=86.34MiB / 7.654GiB
+21:39:00 extractionshooterserver-elasticmq-1 cpu=1.74% mem=115.7MiB / 7.654GiB
+21:39:12 extractionshooterserver-loadtest-run-e57a1e9a761b cpu=8.93% mem=119.9MiB / 7.654GiB
+21:39:12 extractionshooterserver-postgres-1 cpu=10.24% mem=86.64MiB / 7.654GiB
+21:39:12 extractionshooterserver-elasticmq-1 cpu=1.23% mem=115.7MiB / 7.654GiB
+21:39:24 extractionshooterserver-loadtest-run-e57a1e9a761b cpu=8.51% mem=124.2MiB / 7.654GiB
+21:39:24 extractionshooterserver-postgres-1 cpu=8.97% mem=86.7MiB / 7.654GiB
+21:39:24 extractionshooterserver-elasticmq-1 cpu=1.85% mem=116.4MiB / 7.654GiB
+21:39:37 extractionshooterserver-loadtest-run-e57a1e9a761b cpu=8.35% mem=128.3MiB / 7.654GiB
+21:39:37 extractionshooterserver-postgres-1 cpu=10.01% mem=89.11MiB / 7.654GiB
+21:39:37 extractionshooterserver-elasticmq-1 cpu=1.54% mem=116.4MiB / 7.654GiB
+21:39:50 extractionshooterserver-loadtest-run-e57a1e9a761b cpu=11.04% mem=128.3MiB / 7.654GiB
+21:39:50 extractionshooterserver-postgres-1 cpu=10.46% mem=101.6MiB / 7.654GiB
+21:39:50 extractionshooterserver-elasticmq-1 cpu=1.03% mem=116.4MiB / 7.654GiB
+21:40:02 extractionshooterserver-loadtest-run-e57a1e9a761b cpu=8.98% mem=128.4MiB / 7.654GiB
+21:40:02 extractionshooterserver-postgres-1 cpu=10.21% mem=102.1MiB / 7.654GiB
+21:40:02 extractionshooterserver-elasticmq-1 cpu=0.58% mem=116.4MiB / 7.654GiB
+21:40:14 extractionshooterserver-loadtest-run-e57a1e9a761b cpu=8.35% mem=130.6MiB / 7.654GiB
+21:40:14 extractionshooterserver-postgres-1 cpu=8.62% mem=102.3MiB / 7.654GiB
+21:40:14 extractionshooterserver-elasticmq-1 cpu=1.32% mem=116.4MiB / 7.654GiB
+21:40:27 extractionshooterserver-loadtest-run-e57a1e9a761b cpu=6.21% mem=130.6MiB / 7.654GiB
+21:40:27 extractionshooterserver-postgres-1 cpu=8.02% mem=102.3MiB / 7.654GiB
+21:40:27 extractionshooterserver-elasticmq-1 cpu=1.24% mem=116.4MiB / 7.654GiB
+21:40:40 extractionshooterserver-loadtest-run-e57a1e9a761b cpu=9.15% mem=132.9MiB / 7.654GiB
+21:40:40 extractionshooterserver-postgres-1 cpu=10.62% mem=102.1MiB / 7.654GiB
+21:40:40 extractionshooterserver-elasticmq-1 cpu=1.05% mem=116.5MiB / 7.654GiB
+21:40:52 extractionshooterserver-loadtest-run-e57a1e9a761b cpu=8.23% mem=132.7MiB / 7.654GiB
+21:40:52 extractionshooterserver-postgres-1 cpu=8.65% mem=102.1MiB / 7.654GiB
+21:40:52 extractionshooterserver-elasticmq-1 cpu=0.97% mem=116.5MiB / 7.654GiB
+21:41:04 extractionshooterserver-loadtest-run-e57a1e9a761b cpu=8.30% mem=132.6MiB / 7.654GiB
+21:41:04 extractionshooterserver-postgres-1 cpu=10.36% mem=102.2MiB / 7.654GiB
+21:41:04 extractionshooterserver-elasticmq-1 cpu=0.89% mem=116.5MiB / 7.654GiB
+21:41:17 extractionshooterserver-loadtest-run-e57a1e9a761b cpu=8.38% mem=132.9MiB / 7.654GiB
+21:41:17 extractionshooterserver-postgres-1 cpu=8.10% mem=102.2MiB / 7.654GiB
+21:41:17 extractionshooterserver-elasticmq-1 cpu=1.47% mem=116.5MiB / 7.654GiB
+21:41:30 extractionshooterserver-loadtest-run-e57a1e9a761b cpu=9.07% mem=132.7MiB / 7.654GiB
+21:41:30 extractionshooterserver-postgres-1 cpu=9.80% mem=102.2MiB / 7.654GiB
+21:41:30 extractionshooterserver-elasticmq-1 cpu=1.06% mem=116.5MiB / 7.654GiB
+21:41:42 extractionshooterserver-loadtest-run-e57a1e9a761b cpu=8.07% mem=135MiB / 7.654GiB
+21:41:42 extractionshooterserver-postgres-1 cpu=8.84% mem=102.2MiB / 7.654GiB
+21:41:42 extractionshooterserver-elasticmq-1 cpu=1.61% mem=117.3MiB / 7.654GiB
+21:41:54 extractionshooterserver-loadtest-run-e57a1e9a761b cpu=7.75% mem=135MiB / 7.654GiB
+21:41:54 extractionshooterserver-postgres-1 cpu=9.46% mem=99.71MiB / 7.654GiB
+21:41:54 extractionshooterserver-elasticmq-1 cpu=1.35% mem=117.6MiB / 7.654GiB
+21:42:07 extractionshooterserver-loadtest-run-e57a1e9a761b cpu=18.06% mem=134.7MiB / 7.654GiB
+21:42:07 extractionshooterserver-postgres-1 cpu=10.92% mem=99.71MiB / 7.654GiB
+21:42:07 extractionshooterserver-elasticmq-1 cpu=1.20% mem=117.6MiB / 7.654GiB
+21:42:20 extractionshooterserver-loadtest-run-e57a1e9a761b cpu=12.83% mem=134.7MiB / 7.654GiB
+21:42:20 extractionshooterserver-postgres-1 cpu=11.11% mem=99.82MiB / 7.654GiB
+21:42:20 extractionshooterserver-elasticmq-1 cpu=1.38% mem=117.6MiB / 7.654GiB
+21:42:32 extractionshooterserver-loadtest-run-e57a1e9a761b cpu=10.52% mem=134.7MiB / 7.654GiB
+21:42:32 extractionshooterserver-postgres-1 cpu=10.61% mem=100.1MiB / 7.654GiB
+21:42:32 extractionshooterserver-elasticmq-1 cpu=1.47% mem=117.6MiB / 7.654GiB
+21:42:44 extractionshooterserver-loadtest-run-e57a1e9a761b cpu=8.73% mem=134.7MiB / 7.654GiB
+21:42:44 extractionshooterserver-postgres-1 cpu=9.35% mem=100.2MiB / 7.654GiB
+21:42:44 extractionshooterserver-elasticmq-1 cpu=1.09% mem=117.6MiB / 7.654GiB
+21:42:57 extractionshooterserver-loadtest-run-e57a1e9a761b cpu=8.31% mem=135.1MiB / 7.654GiB
+21:42:57 extractionshooterserver-postgres-1 cpu=8.08% mem=99.93MiB / 7.654GiB
+21:42:57 extractionshooterserver-elasticmq-1 cpu=1.53% mem=117.6MiB / 7.654GiB
+21:43:10 extractionshooterserver-loadtest-run-e57a1e9a761b cpu=10.98% mem=134.7MiB / 7.654GiB
+21:43:10 extractionshooterserver-postgres-1 cpu=9.48% mem=100MiB / 7.654GiB
+21:43:10 extractionshooterserver-elasticmq-1 cpu=1.64% mem=117.6MiB / 7.654GiB
+21:43:22 extractionshooterserver-loadtest-run-e57a1e9a761b cpu=9.23% mem=134.8MiB / 7.654GiB
+21:43:22 extractionshooterserver-postgres-1 cpu=8.80% mem=100.1MiB / 7.654GiB
+21:43:22 extractionshooterserver-elasticmq-1 cpu=1.30% mem=117.6MiB / 7.654GiB
+21:43:34 extractionshooterserver-loadtest-run-e57a1e9a761b cpu=8.05% mem=135.2MiB / 7.654GiB
+21:43:34 extractionshooterserver-postgres-1 cpu=9.72% mem=100.1MiB / 7.654GiB
+21:43:34 extractionshooterserver-elasticmq-1 cpu=2.04% mem=117.9MiB / 7.654GiB
+21:43:47 extractionshooterserver-loadtest-run-e57a1e9a761b cpu=11.58% mem=139.2MiB / 7.654GiB
+21:43:47 extractionshooterserver-postgres-1 cpu=9.01% mem=100.2MiB / 7.654GiB
+21:43:47 extractionshooterserver-elasticmq-1 cpu=1.15% mem=117.6MiB / 7.654GiB
+21:44:00 extractionshooterserver-loadtest-run-e57a1e9a761b cpu=9.61% mem=139.1MiB / 7.654GiB
+21:44:00 extractionshooterserver-postgres-1 cpu=10.45% mem=100.2MiB / 7.654GiB
+21:44:00 extractionshooterserver-elasticmq-1 cpu=1.22% mem=117.6MiB / 7.654GiB
+21:44:12 extractionshooterserver-loadtest-run-e57a1e9a761b cpu=9.78% mem=138.8MiB / 7.654GiB
+21:44:12 extractionshooterserver-postgres-1 cpu=9.71% mem=106.4MiB / 7.654GiB
+21:44:12 extractionshooterserver-elasticmq-1 cpu=1.49% mem=117.6MiB / 7.654GiB
+21:44:24 extractionshooterserver-loadtest-run-e57a1e9a761b cpu=8.36% mem=139MiB / 7.654GiB
+21:44:24 extractionshooterserver-postgres-1 cpu=9.76% mem=106.6MiB / 7.654GiB
+21:44:24 extractionshooterserver-elasticmq-1 cpu=0.90% mem=117.6MiB / 7.654GiB
+21:44:37 extractionshooterserver-loadtest-run-e57a1e9a761b cpu=9.21% mem=139.3MiB / 7.654GiB
+21:44:37 extractionshooterserver-postgres-1 cpu=10.60% mem=106.4MiB / 7.654GiB
+21:44:37 extractionshooterserver-elasticmq-1 cpu=0.95% mem=117.6MiB / 7.654GiB
+21:44:50 extractionshooterserver-loadtest-run-e57a1e9a761b cpu=9.44% mem=138.8MiB / 7.654GiB
+21:44:50 extractionshooterserver-postgres-1 cpu=8.62% mem=107.1MiB / 7.654GiB
+21:44:50 extractionshooterserver-elasticmq-1 cpu=1.05% mem=117.6MiB / 7.654GiB
+21:45:02 extractionshooterserver-loadtest-run-e57a1e9a761b cpu=9.55% mem=139.1MiB / 7.654GiB
+21:45:02 extractionshooterserver-postgres-1 cpu=11.06% mem=106.4MiB / 7.654GiB
+21:45:02 extractionshooterserver-elasticmq-1 cpu=0.56% mem=117.6MiB / 7.654GiB
+21:45:14 extractionshooterserver-loadtest-run-e57a1e9a761b cpu=7.96% mem=139MiB / 7.654GiB
+21:45:14 extractionshooterserver-postgres-1 cpu=8.82% mem=106.5MiB / 7.654GiB
+21:45:14 extractionshooterserver-elasticmq-1 cpu=0.95% mem=117.6MiB / 7.654GiB
+21:45:27 extractionshooterserver-loadtest-run-e57a1e9a761b cpu=7.72% mem=141MiB / 7.654GiB
+21:45:27 extractionshooterserver-postgres-1 cpu=7.14% mem=106.8MiB / 7.654GiB
+21:45:27 extractionshooterserver-elasticmq-1 cpu=1.29% mem=117.6MiB / 7.654GiB
+21:45:40 extractionshooterserver-loadtest-run-e57a1e9a761b cpu=10.11% mem=140.8MiB / 7.654GiB
+21:45:40 extractionshooterserver-postgres-1 cpu=9.68% mem=106.6MiB / 7.654GiB
+21:45:40 extractionshooterserver-elasticmq-1 cpu=1.23% mem=117.6MiB / 7.654GiB
+21:45:52 extractionshooterserver-loadtest-run-e57a1e9a761b cpu=8.70% mem=141.1MiB / 7.654GiB
+21:45:52 extractionshooterserver-postgres-1 cpu=10.67% mem=106.6MiB / 7.654GiB
+21:45:52 extractionshooterserver-elasticmq-1 cpu=1.13% mem=117.6MiB / 7.654GiB
+21:46:04 extractionshooterserver-loadtest-run-e57a1e9a761b cpu=10.15% mem=141.1MiB / 7.654GiB
+21:46:04 extractionshooterserver-postgres-1 cpu=11.21% mem=106.6MiB / 7.654GiB
+21:46:04 extractionshooterserver-elasticmq-1 cpu=1.10% mem=117.6MiB / 7.654GiB
+21:46:17 extractionshooterserver-loadtest-run-e57a1e9a761b cpu=7.52% mem=141.1MiB / 7.654GiB
+21:46:17 extractionshooterserver-postgres-1 cpu=9.55% mem=106.6MiB / 7.654GiB
+21:46:17 extractionshooterserver-elasticmq-1 cpu=1.08% mem=117.6MiB / 7.654GiB
+21:46:30 extractionshooterserver-loadtest-run-e57a1e9a761b cpu=9.31% mem=141.1MiB / 7.654GiB
+21:46:30 extractionshooterserver-postgres-1 cpu=8.67% mem=106.6MiB / 7.654GiB
+21:46:30 extractionshooterserver-elasticmq-1 cpu=1.19% mem=117.6MiB / 7.654GiB
+21:46:42 extractionshooterserver-loadtest-run-e57a1e9a761b cpu=9.65% mem=141.1MiB / 7.654GiB
+21:46:42 extractionshooterserver-postgres-1 cpu=10.04% mem=102.8MiB / 7.654GiB
+21:46:42 extractionshooterserver-elasticmq-1 cpu=0.65% mem=113.6MiB / 7.654GiB
+21:46:54 extractionshooterserver-loadtest-run-e57a1e9a761b cpu=12.87% mem=141.4MiB / 7.654GiB
+21:46:54 extractionshooterserver-postgres-1 cpu=12.59% mem=91.59MiB / 7.654GiB
+21:46:54 extractionshooterserver-elasticmq-1 cpu=0.82% mem=113.6MiB / 7.654GiB
+21:47:07 extractionshooterserver-loadtest-run-e57a1e9a761b cpu=8.57% mem=141.3MiB / 7.654GiB
+21:47:07 extractionshooterserver-postgres-1 cpu=9.59% mem=91.8MiB / 7.654GiB
+21:47:07 extractionshooterserver-elasticmq-1 cpu=1.25% mem=113.6MiB / 7.654GiB
+21:47:20 extractionshooterserver-loadtest-run-e57a1e9a761b cpu=11.03% mem=145.1MiB / 7.654GiB
+21:47:20 extractionshooterserver-postgres-1 cpu=10.55% mem=93.91MiB / 7.654GiB
+21:47:20 extractionshooterserver-elasticmq-1 cpu=1.30% mem=113.6MiB / 7.654GiB
+21:47:32 extractionshooterserver-loadtest-run-e57a1e9a761b cpu=7.82% mem=144.9MiB / 7.654GiB
+21:47:32 extractionshooterserver-postgres-1 cpu=9.72% mem=93.72MiB / 7.654GiB
+21:47:32 extractionshooterserver-elasticmq-1 cpu=1.02% mem=112.6MiB / 7.654GiB
+21:47:44 extractionshooterserver-loadtest-run-e57a1e9a761b cpu=10.28% mem=145.4MiB / 7.654GiB
+21:47:44 extractionshooterserver-postgres-1 cpu=11.31% mem=125.4MiB / 7.654GiB
+21:47:44 extractionshooterserver-elasticmq-1 cpu=7.78% mem=112.6MiB / 7.654GiB
+21:47:57 extractionshooterserver-loadtest-run-e57a1e9a761b cpu=11.82% mem=145.1MiB / 7.654GiB
+21:47:57 extractionshooterserver-postgres-1 cpu=9.48% mem=128.1MiB / 7.654GiB
+21:47:57 extractionshooterserver-elasticmq-1 cpu=1.40% mem=112.6MiB / 7.654GiB
+21:48:10 extractionshooterserver-loadtest-run-e57a1e9a761b cpu=13.20% mem=145.6MiB / 7.654GiB
+21:48:10 extractionshooterserver-postgres-1 cpu=14.36% mem=128.5MiB / 7.654GiB
+21:48:10 extractionshooterserver-elasticmq-1 cpu=0.89% mem=111.8MiB / 7.654GiB
+21:48:22 extractionshooterserver-loadtest-run-e57a1e9a761b cpu=10.22% mem=145.1MiB / 7.654GiB
+21:48:22 extractionshooterserver-postgres-1 cpu=10.27% mem=128.3MiB / 7.654GiB
+21:48:22 extractionshooterserver-elasticmq-1 cpu=2.15% mem=111.8MiB / 7.654GiB
+21:48:34 extractionshooterserver-loadtest-run-e57a1e9a761b cpu=20.56% mem=145.4MiB / 7.654GiB
+21:48:34 extractionshooterserver-postgres-1 cpu=8.38% mem=128.4MiB / 7.654GiB
+21:48:34 extractionshooterserver-elasticmq-1 cpu=1.18% mem=111.8MiB / 7.654GiB
+21:48:47 extractionshooterserver-loadtest-run-e57a1e9a761b cpu=8.45% mem=145.1MiB / 7.654GiB
+21:48:47 extractionshooterserver-postgres-1 cpu=9.71% mem=128.4MiB / 7.654GiB
+21:48:47 extractionshooterserver-elasticmq-1 cpu=1.27% mem=111.8MiB / 7.654GiB
+21:49:00 extractionshooterserver-loadtest-run-e57a1e9a761b cpu=12.21% mem=144.8MiB / 7.654GiB
+21:49:00 extractionshooterserver-postgres-1 cpu=10.44% mem=128.5MiB / 7.654GiB
+21:49:00 extractionshooterserver-elasticmq-1 cpu=1.99% mem=110.8MiB / 7.654GiB
+21:49:12 extractionshooterserver-loadtest-run-e57a1e9a761b cpu=13.64% mem=145MiB / 7.654GiB
+21:49:12 extractionshooterserver-postgres-1 cpu=11.00% mem=128.5MiB / 7.654GiB
+21:49:12 extractionshooterserver-elasticmq-1 cpu=1.90% mem=110.8MiB / 7.654GiB
+21:49:25 extractionshooterserver-loadtest-run-e57a1e9a761b cpu=8.47% mem=145MiB / 7.654GiB
+21:49:25 extractionshooterserver-postgres-1 cpu=9.48% mem=128.6MiB / 7.654GiB
+21:49:25 extractionshooterserver-elasticmq-1 cpu=1.92% mem=110.8MiB / 7.654GiB
+21:49:37 extractionshooterserver-loadtest-run-e57a1e9a761b cpu=12.66% mem=152.9MiB / 7.654GiB
+21:49:37 extractionshooterserver-postgres-1 cpu=9.66% mem=128.7MiB / 7.654GiB
+21:49:37 extractionshooterserver-elasticmq-1 cpu=1.04% mem=110.8MiB / 7.654GiB
+21:49:50 extractionshooterserver-loadtest-run-e57a1e9a761b cpu=11.23% mem=153.1MiB / 7.654GiB
+21:49:50 extractionshooterserver-postgres-1 cpu=10.00% mem=128.6MiB / 7.654GiB
+21:49:50 extractionshooterserver-elasticmq-1 cpu=2.06% mem=108.7MiB / 7.654GiB
+21:50:03 extractionshooterserver-loadtest-run-e57a1e9a761b cpu=10.16% mem=153.1MiB / 7.654GiB
+21:50:03 extractionshooterserver-postgres-1 cpu=9.26% mem=128.7MiB / 7.654GiB
+21:50:03 extractionshooterserver-elasticmq-1 cpu=1.48% mem=108.7MiB / 7.654GiB
+21:50:15 extractionshooterserver-loadtest-run-e57a1e9a761b cpu=7.06% mem=153.1MiB / 7.654GiB
+21:50:15 extractionshooterserver-postgres-1 cpu=6.07% mem=128.6MiB / 7.654GiB
+21:50:15 extractionshooterserver-elasticmq-1 cpu=1.99% mem=108.7MiB / 7.654GiB
+21:50:27 extractionshooterserver-loadtest-run-e57a1e9a761b cpu=4.68% mem=153.4MiB / 7.654GiB
+21:50:27 extractionshooterserver-postgres-1 cpu=4.11% mem=128.9MiB / 7.654GiB
+21:50:27 extractionshooterserver-elasticmq-1 cpu=0.85% mem=108.7MiB / 7.654GiB
+21:50:40 extractionshooterserver-loadtest-run-e57a1e9a761b cpu=3.63% mem=153.4MiB / 7.654GiB
+21:50:40 extractionshooterserver-postgres-1 cpu=2.49% mem=128.7MiB / 7.654GiB
+21:50:40 extractionshooterserver-elasticmq-1 cpu=0.98% mem=108.7MiB / 7.654GiB
+21:50:53 extractionshooterserver-loadtest-run-e57a1e9a761b cpu=2.05% mem=152.9MiB / 7.654GiB
+21:50:53 extractionshooterserver-postgres-1 cpu=0.91% mem=128.7MiB / 7.654GiB
+21:50:53 extractionshooterserver-elasticmq-1 cpu=1.27% mem=108.7MiB / 7.654GiB
+21:51:05 extractionshooterserver-loadtest-run-e57a1e9a761b cpu=1.52% mem=153.1MiB / 7.654GiB
+21:51:05 extractionshooterserver-postgres-1 cpu=0.69% mem=128.9MiB / 7.654GiB
+21:51:05 extractionshooterserver-elasticmq-1 cpu=0.90% mem=108.7MiB / 7.654GiB
+21:51:17 extractionshooterserver-loadtest-run-e57a1e9a761b cpu=1.62% mem=152.9MiB / 7.654GiB
+21:51:17 extractionshooterserver-postgres-1 cpu=0.54% mem=128.8MiB / 7.654GiB
+21:51:17 extractionshooterserver-elasticmq-1 cpu=1.03% mem=108.7MiB / 7.654GiB
+21:36:42 10752   5.8  94880 ExtractionShooter.Server.Api
+21:36:42 10753   0.2  74080 ExtractionShooter.Server.GameHost
+21:36:54 10752   8.0 100384 ExtractionShooter.Server.Api
+21:36:54 10753   0.4  82128 ExtractionShooter.Server.GameHost
+21:37:07 10752  13.7 114192 ExtractionShooter.Server.Api
+21:37:07 10753   2.3  85440 ExtractionShooter.Server.GameHost
+21:37:20 10752  14.7 121440 ExtractionShooter.Server.Api
+21:37:20 10753   1.3  84736 ExtractionShooter.Server.GameHost
+21:37:32 10752  19.2 129664 ExtractionShooter.Server.Api
+21:37:32 10753   3.3  87200 ExtractionShooter.Server.GameHost
+21:37:44 10752  25.8 142640 ExtractionShooter.Server.Api
+21:37:44 10753   2.4  88960 ExtractionShooter.Server.GameHost
+21:37:57 10752  22.3 162720 ExtractionShooter.Server.Api
+21:37:57 10753   2.6  90960 ExtractionShooter.Server.GameHost
+21:38:10 10752  37.6 160400 ExtractionShooter.Server.Api
+21:38:10 10753   2.4  92752 ExtractionShooter.Server.GameHost
+21:38:22 10752  21.3 160336 ExtractionShooter.Server.Api
+21:38:22 10753   4.3  95104 ExtractionShooter.Server.GameHost
+21:38:34 10752  24.6 151344 ExtractionShooter.Server.Api
+21:38:34 10753   7.5  89568 ExtractionShooter.Server.GameHost
+21:38:47 10752  38.7 156768 ExtractionShooter.Server.Api
+21:38:47 10753   4.0  91824 ExtractionShooter.Server.GameHost
+21:39:00 10752  20.7 156704 ExtractionShooter.Server.Api
+21:39:00 10753   7.7  95360 ExtractionShooter.Server.GameHost
+21:39:12 10752  27.1 158800 ExtractionShooter.Server.Api
+21:39:12 10753   3.0  98080 ExtractionShooter.Server.GameHost
+21:39:24 10752  30.3 158912 ExtractionShooter.Server.Api
+21:39:24 10753   9.9 101360 ExtractionShooter.Server.GameHost
+21:39:37 10752  26.9 159216 ExtractionShooter.Server.Api
+21:39:37 10753   2.9 104896 ExtractionShooter.Server.GameHost
+21:39:50 10752  33.4 160064 ExtractionShooter.Server.Api
+21:39:50 10753   7.8 107904 ExtractionShooter.Server.GameHost
+21:40:02 10752  28.3 160176 ExtractionShooter.Server.Api
+21:40:02 10753   7.4 110752 ExtractionShooter.Server.GameHost
+21:40:14 10752  32.4 161360 ExtractionShooter.Server.Api
+21:40:14 10753   8.3 114096 ExtractionShooter.Server.GameHost
+21:40:27 10752  18.3 161360 ExtractionShooter.Server.Api
+21:40:27 10753  10.0 117248 ExtractionShooter.Server.GameHost
+21:40:40 10752  43.7 161360 ExtractionShooter.Server.Api
+21:40:40 10753   5.7 119936 ExtractionShooter.Server.GameHost
+21:40:52 10752  24.1 158896 ExtractionShooter.Server.Api
+21:40:52 10753   8.7 118560 ExtractionShooter.Server.GameHost
+21:41:04 10752  54.6 158992 ExtractionShooter.Server.Api
+21:41:04 10753   7.0 121840 ExtractionShooter.Server.GameHost
+21:41:17 10752  21.2 132944 ExtractionShooter.Server.Api
+21:41:17 10753   6.0  96736 ExtractionShooter.Server.GameHost
+21:41:30 10752  36.8 130256 ExtractionShooter.Server.Api
+21:41:30 10753  10.4  98048 ExtractionShooter.Server.GameHost
+21:41:42 10752  30.3 136432 ExtractionShooter.Server.Api
+21:41:42 10753   6.6 118992 ExtractionShooter.Server.GameHost
+21:41:54 10752  30.7 145376 ExtractionShooter.Server.Api
+21:41:54 10753   3.0 117712 ExtractionShooter.Server.GameHost
+21:42:07 10752  33.3 142896 ExtractionShooter.Server.Api
+21:42:07 10753  10.0 118208 ExtractionShooter.Server.GameHost
+21:42:20 10752  22.1 141024 ExtractionShooter.Server.Api
+21:42:20 10753   3.3 107952 ExtractionShooter.Server.GameHost
+21:42:32 10752  20.3 141376 ExtractionShooter.Server.Api
+21:42:32 10753   6.5 109008 ExtractionShooter.Server.GameHost
+21:42:44 10752  33.7 139200 ExtractionShooter.Server.Api
+21:42:44 10753   9.4  92528 ExtractionShooter.Server.GameHost
+21:42:57 10752  34.8 139184 ExtractionShooter.Server.Api
+21:42:57 10753   6.8  94880 ExtractionShooter.Server.GameHost
+21:43:10 10752  31.3 139280 ExtractionShooter.Server.Api
+21:43:10 10753   4.1  97664 ExtractionShooter.Server.GameHost
+21:43:22 10752  33.6 139040 ExtractionShooter.Server.Api
+21:43:22 10753   6.0  93104 ExtractionShooter.Server.GameHost
+21:43:34 10752  35.7 137072 ExtractionShooter.Server.Api
+21:43:34 10753   7.5  81376 ExtractionShooter.Server.GameHost
+21:43:47 10752  35.9 137440 ExtractionShooter.Server.Api
+21:43:47 10753   8.6  84608 ExtractionShooter.Server.GameHost
+21:44:00 10752  35.5 137456 ExtractionShooter.Server.Api
+21:44:00 10753   4.4  87344 ExtractionShooter.Server.GameHost
+21:44:12 10752  32.5 145664 ExtractionShooter.Server.Api
+21:44:12 10753   5.3  93360 ExtractionShooter.Server.GameHost
+21:44:24 10752  35.6 143264 ExtractionShooter.Server.Api
+21:44:24 10753   7.5  92640 ExtractionShooter.Server.GameHost
+21:44:37 10752  35.4 142800 ExtractionShooter.Server.Api
+21:44:37 10753   3.9  94736 ExtractionShooter.Server.GameHost
+21:44:50 10752  33.9 143408 ExtractionShooter.Server.Api
+21:44:50 10753   1.9  97616 ExtractionShooter.Server.GameHost
+21:45:02 10752  26.7 143360 ExtractionShooter.Server.Api
+21:45:02 10753   6.1 100384 ExtractionShooter.Server.GameHost
+21:45:14 10752  32.8 143728 ExtractionShooter.Server.Api
+21:45:14 10753   8.8 103616 ExtractionShooter.Server.GameHost
+21:45:27 10752  37.4 143744 ExtractionShooter.Server.Api
+21:45:27 10753   3.9 107024 ExtractionShooter.Server.GameHost
+21:45:40 10752  23.2 143744 ExtractionShooter.Server.Api
+21:45:40 10753   7.1 109648 ExtractionShooter.Server.GameHost
+21:45:52 10752  25.3 143856 ExtractionShooter.Server.Api
+21:45:52 10753   4.0 120336 ExtractionShooter.Server.GameHost
+21:46:04 10752  27.7 143824 ExtractionShooter.Server.Api
+21:46:04 10753   8.0 121920 ExtractionShooter.Server.GameHost
+21:46:17 10752  19.7 143776 ExtractionShooter.Server.Api
+21:46:17 10753   1.6 121792 ExtractionShooter.Server.GameHost
+21:46:30 10752  21.9  98368 ExtractionShooter.Server.Api
+21:46:30 10753   7.0  85872 ExtractionShooter.Server.GameHost
+21:46:42 10752  24.2 131904 ExtractionShooter.Server.Api
+21:46:42 10753   3.1  99136 ExtractionShooter.Server.GameHost
+21:46:54 10752  33.5 135744 ExtractionShooter.Server.Api
+21:46:54 10753  10.9 101360 ExtractionShooter.Server.GameHost
+21:47:07 10752  19.3 136416 ExtractionShooter.Server.Api
+21:47:07 10753   4.6  92816 ExtractionShooter.Server.GameHost
+21:47:20 10752  19.8 139872 ExtractionShooter.Server.Api
+21:47:20 10753   7.7  97968 ExtractionShooter.Server.GameHost
+21:47:32 10752  22.1 139408 ExtractionShooter.Server.Api
+21:47:32 10753   7.7  82592 ExtractionShooter.Server.GameHost
+21:47:44 10752  37.3 140448 ExtractionShooter.Server.Api
+21:47:44 10753   7.4  84048 ExtractionShooter.Server.GameHost
+21:47:57 10752  31.0 140128 ExtractionShooter.Server.Api
+21:47:57 10753   7.1  87056 ExtractionShooter.Server.GameHost
+21:48:10 10752  25.5 140144 ExtractionShooter.Server.Api
+21:48:10 10753   6.5  88576 ExtractionShooter.Server.GameHost
+21:48:22 10752  26.8 102848 ExtractionShooter.Server.Api
+21:48:22 10753   8.1  76656 ExtractionShooter.Server.GameHost
+21:48:34 10752  32.1 124016 ExtractionShooter.Server.Api
+21:48:34 10753   6.3  80560 ExtractionShooter.Server.GameHost
+21:48:47 10752  33.8 132880 ExtractionShooter.Server.Api
+21:48:47 10753   7.2  82288 ExtractionShooter.Server.GameHost
+21:49:00 10752  18.1 126752 ExtractionShooter.Server.Api
+21:49:00 10753   8.2  70816 ExtractionShooter.Server.GameHost
+21:49:12 10752  26.0 128944 ExtractionShooter.Server.Api
+21:49:12 10753   5.0  71008 ExtractionShooter.Server.GameHost
+21:49:25 10752  22.1 120576 ExtractionShooter.Server.Api
+21:49:25 10753   7.6  68000 ExtractionShooter.Server.GameHost
+21:49:37 10752  23.5 131424 ExtractionShooter.Server.Api
+21:49:37 10753   2.3  70528 ExtractionShooter.Server.GameHost
+21:49:50 10752  19.2 131040 ExtractionShooter.Server.Api
+21:49:50 10753   8.2  96656 ExtractionShooter.Server.GameHost
+21:50:03 10752  13.7 130720 ExtractionShooter.Server.Api
+21:50:03 10753   1.4  97856 ExtractionShooter.Server.GameHost
+21:50:15 10752  17.5 130208 ExtractionShooter.Server.Api
+21:50:15 10753   5.8  95312 ExtractionShooter.Server.GameHost
+21:50:27 10752   7.3 131152 ExtractionShooter.Server.Api
+21:50:27 10753   0.2  96256 ExtractionShooter.Server.GameHost
+21:50:40 10752   4.2 130992 ExtractionShooter.Server.Api
+21:50:40 10753   0.7  95776 ExtractionShooter.Server.GameHost
+21:50:53 10752   1.2 129792 ExtractionShooter.Server.Api
+21:50:53 10753   0.2  94368 ExtractionShooter.Server.GameHost
+21:51:05 10752   1.8 129760 ExtractionShooter.Server.Api
+21:51:05 10753   0.0  94368 ExtractionShooter.Server.GameHost
+21:51:17 10752   1.0 129760 ExtractionShooter.Server.Api
+21:51:17 10753   0.0  94368 ExtractionShooter.Server.GameHost

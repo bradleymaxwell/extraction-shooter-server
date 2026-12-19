@@ -1,0 +1,107 @@
+ Container extractionshooterserver-postgres-1  Running
+ Container extractionshooterserver-queue-reset-1  Created
+ Container extractionshooterserver-queue-reset-1  Starting
+ Container extractionshooterserver-queue-reset-1  Started
+Compose now can delegate build to bake for better performances
+Just set COMPOSE_BAKE=true
+#0 building with "desktop-linux" instance using docker driver
+#1 [loadtest internal] load build definition from Dockerfile
+#1 transferring dockerfile: 163B done
+#1 DONE 0.0s
+#2 [loadtest internal] load metadata for docker.io/grafana/k6:latest
+#2 DONE 0.0s
+#3 [loadtest internal] load .dockerignore
+#3 transferring context: 2B done
+#3 DONE 0.0s
+#4 [loadtest internal] load build context
+#4 transferring context: 400B done
+#4 DONE 0.0s
+#5 [loadtest 1/3] FROM docker.io/grafana/k6:latest@sha256:3d8e5c7f1d53ec59408c2ffbd9943602a0985ffcbd4a2430ec00f3ffca89796e
+#5 resolve docker.io/grafana/k6:latest@sha256:3d8e5c7f1d53ec59408c2ffbd9943602a0985ffcbd4a2430ec00f3ffca89796e
+#5 resolve docker.io/grafana/k6:latest@sha256:3d8e5c7f1d53ec59408c2ffbd9943602a0985ffcbd4a2430ec00f3ffca89796e 0.7s done
+#5 DONE 0.7s
+#6 [loadtest 2/3] WORKDIR /scripts
+#6 CACHED
+#7 [loadtest 3/3] COPY . .
+#7 CACHED
+#8 [loadtest] exporting to image
+#8 exporting layers done
+#8 exporting manifest sha256:35f67b2d65917478d351da7a911e6bc5a836af3eabb98e9128b59e519270d2a4 done
+#8 exporting config sha256:1fa8cdfd7983e0707b90c9d94e2f772ffafb4b016ef40590334e6b6ed72c962b done
+#8 exporting attestation manifest sha256:ea217f5a8a430b5ff68b78e6ac146c9d235242c7be681baaee55bd2d59562542 done
+#8 exporting manifest list sha256:dc85f1f9bdfba03a652a92210aa2ce6970f1c83083e7bab6a01e8304f18586fc done
+#8 naming to docker.io/library/extractionshooterserver-loadtest:latest done
+#8 unpacking to docker.io/library/extractionshooterserver-loadtest:latest done
+#8 DONE 0.0s
+#9 [loadtest] resolving provenance for metadata file
+#9 DONE 0.0s
+         /\      Grafana   /‾‾/  
+    /\  /  \     |\  __   /  /   
+   /  \/    \    | |/ /  /   ‾‾\ 
+  /          \   |   (  |  (‾)  |
+ / __________ \  |_|\_\  \_____/ 
+     execution: local
+        script: scenario.js
+        output: -
+     scenarios: (100.00%) 1 scenario, 250 max VUs, 19m0s max duration (incl. graceful stop):
+              * parties: Up to 250 looping VUs for 14m0s over 3 stages (gracefulRampDown: 5m0s, gracefulStop: 5m0s)
+  █ THRESHOLDS 
+    http_req_duration{name:GET /inbox}
+    ✓ 'p(95)<300' p(95)=7.07ms
+    http_req_duration{name:GET /items}
+    ✓ 'p(95)<300' p(95)=814.87µs
+    http_req_duration{name:GET /match/status}
+    ✓ 'p(95)<300' p(95)=11.16ms
+    http_req_duration{name:GET /stash}
+    ✓ 'p(95)<300' p(95)=3.34ms
+    http_req_duration{name:POST /inbox/claim}
+    ✓ 'p(95)<300' p(95)=0s
+    http_req_duration{name:POST /match}
+    ✓ 'p(95)<300' p(95)=5.51ms
+    http_req_duration{name:POST /stash}
+    ✓ 'p(95)<300' p(95)=5.64ms
+    http_req_duration{name:POST /user}
+    ✓ 'p(95)<300' p(95)=9.86ms
+    http_req_failed
+    ✓ 'rate<0.01' rate=0.00%
+    match_timeouts
+    ✓ 'count==0' count=0
+    matchmaking_wait
+    ✓ 'p(95)<30000' p(95)=4.01s
+    unexpected_conflicts
+    ✓ 'count==0' count=0
+  █ TOTAL RESULTS 
+    checks_total.......: 12764   14.276642/s
+    checks_succeeded...: 100.00% 12764 out of 12764
+    checks_failed......: 0.00%   0 out of 12764
+    ✓ user created
+    ✓ queue succeeded
+    ✓ equip succeeded
+    CUSTOM
+    equips.........................: 7146   7.992861/s
+    match_cycle....................: avg=32.75s   min=30.04s   med=32.1s    max=3m44s    p(90)=32.17s   p(95)=34.11s   p(99)=48.14s  
+    match_timeouts.................: 0      0/s
+    matchmaking_wait...............: avg=2.78s    min=1.99s    med=2s       max=3m14s    p(90)=2.02s    p(95)=4.01s    p(99)=18.05s  
+    unexpected_conflicts...........: 0      0/s
+    HTTP
+    http_req_duration..............: avg=3.68ms   min=504.16µs med=2.4ms    max=114.82ms p(90)=7.92ms   p(95)=10.25ms  p(99)=16.44ms 
+      { expected_response:true }...: avg=3.68ms   min=504.16µs med=2.4ms    max=114.82ms p(90)=7.92ms   p(95)=10.25ms  p(99)=16.44ms 
+      { name:GET /inbox }..........: avg=2.2ms    min=504.16µs med=1.26ms   max=36.92ms  p(90)=4.75ms   p(95)=7.07ms   p(99)=13.57ms 
+      { name:GET /items }..........: avg=814.87µs min=814.87µs med=814.87µs max=814.87µs p(90)=814.87µs p(95)=814.87µs p(99)=814.87µs
+      { name:GET /match/status }...: avg=4.18ms   min=653µs    med=2.81ms   max=83.85ms  p(90)=8.77ms   p(95)=11.16ms  p(99)=17.46ms 
+      { name:GET /stash }..........: avg=1.5ms    min=519.25µs med=1.12ms   max=33.96ms  p(90)=2.36ms   p(95)=3.34ms   p(99)=7.89ms  
+      { name:POST /inbox/claim }...: avg=0s       min=0s       med=0s       max=0s       p(90)=0s       p(95)=0s       p(99)=0s      
+      { name:POST /match }.........: avg=3.1ms    min=1.27ms   med=2.66ms   max=48.17ms  p(90)=4.62ms   p(95)=5.51ms   p(99)=7.81ms  
+      { name:POST /stash }.........: avg=3.1ms    min=1.43ms   med=2.58ms   max=65.79ms  p(90)=4.66ms   p(95)=5.64ms   p(99)=9.45ms  
+      { name:POST /user }..........: avg=5.34ms   min=1.57ms   med=4.34ms   max=114.82ms p(90)=7.88ms   p(95)=9.86ms   p(99)=16.03ms 
+    http_req_failed................: 0.00%  0 out of 116136
+    http_reqs......................: 116136 129.899096/s
+    EXECUTION
+    iteration_duration.............: avg=35.74s   min=31.08s   med=35.13s   max=3m47s    p(90)=36.88s   p(95)=37.18s   p(99)=49.64s  
+    iterations.....................: 5162   5.773741/s
+    vus............................: 1      min=1           max=250
+    vus_max........................: 250    min=250         max=250
+    NETWORK
+    data_received..................: 23 MB  26 kB/s
+    data_sent......................: 17 MB  19 kB/s
+exit: 0

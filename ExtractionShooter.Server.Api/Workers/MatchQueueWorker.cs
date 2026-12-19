@@ -20,14 +20,14 @@ public class MatchQueueWorker : BackgroundService
         {
             try
             {
-                await _matchService.ProcessLongestQueuedTicketsAsync(50, stoppingToken);
+                await _matchService.ProcessTicketsAsync(120, stoppingToken);
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error occurred while processing match queue");
             }
 
-            await Task.Delay(TimeSpan.FromSeconds(1), stoppingToken);
+            await Task.Delay(TimeSpan.FromSeconds(0.5), stoppingToken);
         }
     }
 }

@@ -17,3 +17,24 @@ services:
       - "9325:9325"
     volumes:
       - ./elasticmq.conf:/opt/elasticmq.conf
+
+  # Clears every match ticket (queued and matched) so each load test run starts with an empty queue.
+  queue-reset:
+    image: postgres:17
+    profiles: ["loadtest"]
+    depends_on: [postgres]
+    environment:
+      PGPASSWORD: postgres
+    command: psql -h postgres -U postgres -d extraction_shooter -c "TRUNCATE match_tickets CASCADE"
+
+  # Only runs when asked: docker compose run --rm --build loadtest
+  loadtest:
+    build: ./ExtractionShooter.Server.Loadtest
+    profiles: ["loadtest"]
+    depends_on:
+      queue-reset:
+        condition: service_completed_successfully
+    environment:
+      BASE_URL: http://host.docker.internal:5011
+    extra_hosts:
+      - "host.docker.internal:host-gateway"

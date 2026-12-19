@@ -10,8 +10,11 @@ public class MatchService
     public const string MapId = "summoners_rift";
     private const int MinPlayersPerMatch = 6;
     private const int MaxPlayersPerMatch = 12;
-    private const int BaseLoadoutScoreSpreadTolerance = 150;
-    private const int ExtendedLoadoutScoreSpreadTolerance = 350;
+    // Loadout score spread a ticket accepts widens the longer it waits: up to 10s, up to 20s, then any spread.
+    private static readonly TimeSpan BaseToleranceWait = TimeSpan.FromSeconds(10);
+    private static readonly TimeSpan ExtendedToleranceWait = TimeSpan.FromSeconds(20);
+    private const int BaseLoadoutScoreSpreadTolerance = 350;
+    private const int ExtendedLoadoutScoreSpreadTolerance = 700;
     // Matches last 30s; if a GameHost hasn't deleted its tickets well after that, assume it died and free the players.
     private static readonly TimeSpan StaleMatchedTicketAge = TimeSpan.FromMinutes(2);
     private readonly MatchRepository _matchRepository;
@@ -44,8 +47,10 @@ public class MatchService
     public async Task<bool> QueueAsync(HashSet<string> userIds, string mapId)
     {
         // TODO: get the userIds from a server group rather than relying on client saying what users are in a group
+        // The group's average loadout score; a player with nothing equipped counts as 0.
         var equipped = await _stashRepository.GetEquippedAsync(userIds);
-        var loadoutScore = equipped.Sum(s => _itemCatalog.Get(s.Item.ConfigId).GearScore);
+        var totalGearScore = equipped.Sum(s => _itemCatalog.Get(s.Item.ConfigId).GearScore);
+        var loadoutScore = (int)Math.Round(totalGearScore / (double)userIds.Count);
         var ticket = new MatchQueueTicket(Guid.NewGuid(), userIds, mapId, DateTime.UtcNow, loadoutScore);
         return await _matchRepository.TryAddTicketToQueueAsync(ticket);
     }
@@ -57,6 +62,11 @@ public class MatchService
     public async Task<int> DeleteStaleMatchedTicketsAsync()
     {
         return await _matchRepository.DeleteStaleMatchedTicketsAsync(StaleMatchedTicketAge);
+    }
+
+    public async Task<MatchStatus> GetStatusAsync(string userId)
+    {
+        return await _matchRepository.GetPlayerStatusAsync(userId);
     }
 
     /// <summary>Fills each player's <see cref="Player.Loadout"/> with their equipped stash items.</summary>
@@ -75,7 +85,7 @@ public class MatchService
     /// extracted players keep theirs and get their backpack items added to their stash. Extracted items that don't fit
     /// in a full stash go to the player's inbox instead; those are returned by user ID.
     /// </summary>
-    public async Task<Dictionary<string, List<Item>>> ApplyMatchResultsAsync(IEnumerable<Player> players)
+    public async Task ApplyMatchResultsAsync(IEnumerable<Player> players)
     {
         var playerList = players.ToList();
         var deadUserIds = playerList
@@ -99,10 +109,9 @@ public class MatchService
 
         await _inboxRepository.AddItemsAsync(overflowItemsByUserId, transaction);
         await transaction.CommitAsync();
-        return overflowItemsByUserId;
     }
 
-    public async Task ProcessLongestQueuedTicketsAsync(int batchSize, CancellationToken stoppingToken)
+    public async Task ProcessTicketsAsync(int batchSize, CancellationToken stoppingToken)
     {
         // Only one API instance processes the queue per tick; the rest skip it. Released when this method returns.
         await using var queueLock = await _matchRepository.TryLockQueueProcessingAsync(stoppingToken);
@@ -128,10 +137,13 @@ public class MatchService
             
             var tolerance = GetSpreadTolerance(ticket, now);
             var limit = MaxPlayersPerMatch - ticket.UserIds.Count; // limiting to this because minimum team size is 1, so this is the maximum teams that a team can match with
+            var (minCandidateScore, maxCandidateScore) = tolerance is { } t
+                ? (ticket.LoadoutScore - t, ticket.LoadoutScore + t)
+                : (int.MinValue, int.MaxValue);
             var candidates = await _matchRepository.GetTicketsWithinLoadoutScoreRangeAsync(
                 MapId,
-                ticket.LoadoutScore - tolerance,
-                ticket.LoadoutScore + tolerance,
+                minCandidateScore,
+                maxCandidateScore,
                 limit);
 
             var currentMatchedTickets = new List<MatchQueueTicket> { ticket };
@@ -162,7 +174,7 @@ public class MatchService
 
                 // All tickets in the potential match (including candidate) must tolerate the NEW spread
                 var potentialMatch = currentMatchedTickets.Append(candidate);
-                var allTolerate = potentialMatch.All(t => GetSpreadTolerance(t, now) >= spread);
+                var allTolerate = potentialMatch.All(t => GetSpreadTolerance(t, now) is not { } tolerance || tolerance >= spread);
                 if (allTolerate)
                 {
                     currentMatchedTickets.Add(candidate);
@@ -188,8 +200,8 @@ public class MatchService
                 MapId,
                 currentMatchedTickets.Select(t => new CreateMatchMessage.Team(t.Id, t.UserIds)).ToList(),
                 now);
+            
             await _sqsService.SendMessageAsync(message, stoppingToken);
-
             await _matchRepository.MarkTicketsMatchedAsync(currentMatchedTickets.Select(t => t.Id), message.MatchId);
             foreach (var matchedTicket in currentMatchedTickets)
             {
@@ -198,10 +210,20 @@ public class MatchService
         }
     }
 
-    private static int GetSpreadTolerance(MatchQueueTicket ticket, DateTime now)
+    /// <summary>The loadout score spread the ticket accepts right now, or null once it accepts any spread.</summary>
+    private static int? GetSpreadTolerance(MatchQueueTicket ticket, DateTime now)
     {
-        return (now - ticket.JoinedAt).TotalSeconds <= 10
-            ? BaseLoadoutScoreSpreadTolerance
-            : ExtendedLoadoutScoreSpreadTolerance;
+        var waited = now - ticket.JoinedAt;
+        if (waited <= BaseToleranceWait)
+        {
+            return BaseLoadoutScoreSpreadTolerance;
+        }
+
+        if (waited <= ExtendedToleranceWait)
+        {
+            return ExtendedLoadoutScoreSpreadTolerance;
+        }
+
+        return null;
     }
 }
