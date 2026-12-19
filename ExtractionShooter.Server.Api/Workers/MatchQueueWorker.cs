@@ -4,6 +4,9 @@ namespace ExtractionShooter.Server.Api.Workers;
 
 public class MatchQueueWorker : BackgroundService
 {
+    // The most queued tickets matched per tick: the number of queued parties we intend to support.
+    private const int MaxTicketsPerTick = 10_000;
+
     private readonly MatchService _matchService;
     private readonly ILogger<MatchQueueWorker> _logger;
 
@@ -20,7 +23,7 @@ public class MatchQueueWorker : BackgroundService
         {
             try
             {
-                await _matchService.ProcessTicketsAsync(120, stoppingToken);
+                await _matchService.ProcessTicketsAsync(MaxTicketsPerTick, stoppingToken);
             }
             catch (Exception ex)
             {

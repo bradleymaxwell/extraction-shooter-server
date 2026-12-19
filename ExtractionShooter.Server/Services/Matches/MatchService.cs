@@ -47,7 +47,6 @@ public class MatchService
     public async Task<bool> QueueAsync(HashSet<string> userIds, string mapId)
     {
         // TODO: get the userIds from a server group rather than relying on client saying what users are in a group
-        // The group's average loadout score; a player with nothing equipped counts as 0.
         var equipped = await _stashRepository.GetEquippedAsync(userIds);
         var totalGearScore = equipped.Sum(s => _itemCatalog.Get(s.Item.ConfigId).GearScore);
         var loadoutScore = (int)Math.Round(totalGearScore / (double)userIds.Count);
@@ -120,98 +119,181 @@ public class MatchService
             return;
         }
 
-        var ticketsBatch = await _matchRepository.GetOldestTicketsFromQueueAsync(MapId, batchSize);
-        if (ticketsBatch.Count == 0)
+        // The oldest tickets, so a queue longer than the batch still serves whoever has waited longest.
+        var tickets = await _matchRepository.GetOldestTicketsFromQueueAsync(MapId, batchSize);
+        if (tickets.Count == 0)
         {
             return;
         }
 
         var now = DateTime.UtcNow;
-        var matchedTickets = new HashSet<Guid>();
-        foreach (var ticket in ticketsBatch)
-        {   
-            if (matchedTickets.Contains(ticket.Id))
-            {
-                continue;
-            }
-            
-            var tolerance = GetSpreadTolerance(ticket, now);
-            var limit = MaxPlayersPerMatch - ticket.UserIds.Count; // limiting to this because minimum team size is 1, so this is the maximum teams that a team can match with
-            var (minCandidateScore, maxCandidateScore) = tolerance is { } t
-                ? (ticket.LoadoutScore - t, ticket.LoadoutScore + t)
-                : (int.MinValue, int.MaxValue);
-            var candidates = await _matchRepository.GetTicketsWithinLoadoutScoreRangeAsync(
-                MapId,
-                minCandidateScore,
-                maxCandidateScore,
-                limit);
-
-            var currentMatchedTickets = new List<MatchQueueTicket> { ticket };
-            var playerCount = ticket.UserIds.Count;
-            var minScore = ticket.LoadoutScore;
-            var maxScore = ticket.LoadoutScore;
-            foreach (var candidate in candidates)
-            {
-                if (candidate.Id == ticket.Id)
-                {
-                    continue;
-                }
-                
-                if (matchedTickets.Contains(candidate.Id))
-                {
-                    continue;
-                }
-                
-                if (playerCount + candidate.UserIds.Count > MaxPlayersPerMatch)
-                {
-                    continue;
-                }
-
-                // Check if candidate can be added based on CURRENT match spread
-                var newMin = Math.Min(minScore, candidate.LoadoutScore);
-                var newMax = Math.Max(maxScore, candidate.LoadoutScore);
-                var spread = newMax - newMin;
-
-                // All tickets in the potential match (including candidate) must tolerate the NEW spread
-                var potentialMatch = currentMatchedTickets.Append(candidate);
-                var allTolerate = potentialMatch.All(t => GetSpreadTolerance(t, now) is not { } tolerance || tolerance >= spread);
-                if (allTolerate)
-                {
-                    currentMatchedTickets.Add(candidate);
-                    playerCount += candidate.UserIds.Count;
-                    minScore = newMin;
-                    maxScore = newMax;
-                }
-
-                if (playerCount == MaxPlayersPerMatch)
-                {
-                    break;
-                }
-            }
-
-            if (playerCount < MinPlayersPerMatch)
-            {
-                continue;
-            }
-
-            // Publish before marking tickets matched: if publishing fails the tickets stay queued and get retried next tick.
-            var message = new CreateMatchMessage(
+        var matches = AssembleMatches(tickets, now);
+        if (matches.Count == 0)
+        {
+            return;
+        }
+        
+        var messages = matches
+            .Select(match => new CreateMatchMessage(
                 Guid.NewGuid(),
                 MapId,
-                currentMatchedTickets.Select(t => new CreateMatchMessage.Team(t.Id, t.UserIds)).ToList(),
-                now);
-            
-            await _sqsService.SendMessageAsync(message, stoppingToken);
-            await _matchRepository.MarkTicketsMatchedAsync(currentMatchedTickets.Select(t => t.Id), message.MatchId);
-            foreach (var matchedTicket in currentMatchedTickets)
+                match.Select(t => new CreateMatchMessage.Team(t.Id, t.UserIds)).ToList(),
+                now))
+            .ToList();
+
+        // Mark the tickets, publish, then commit, so tickets are only out of the queue if their match was published.
+        // Matches whose message SQS didn't take are put back in the queue before committing and retried next tick.
+        await using var transaction = await _databaseTransactionFactory.BeginAsync();
+        var assignments = messages
+            .SelectMany(m => m.Teams.Select(team => (team.TicketId, m.MatchId)))
+            .ToList();
+        await MatchRepository.MarkTicketsMatchedAsync(assignments, transaction);
+
+        var failed = await _sqsService.SendMessageBatchAsync(messages, stoppingToken);
+        if (failed.Count > 0)
+        {
+            await MatchRepository.UnmarkTicketsMatchedAsync(failed.Select(m => m.MatchId), transaction);
+        }
+
+        await transaction.CommitAsync();
+    }
+
+    /// <summary>
+    /// Groups queued tickets into matches. Oldest tickets go first: each one anchors a match and takes the unmatched
+    /// tickets closest to it by loadout score, as long as every ticket in the match accepts the resulting score spread
+    /// for how long it has waited. Anchors that can't reach <see cref="MinPlayersPerMatch"/> stay queued.
+    /// </summary>
+    private static List<List<MatchQueueTicket>> AssembleMatches(IReadOnlyList<MatchQueueTicket> tickets, DateTime now)
+    {
+        var byScore = tickets.OrderBy(t => t.LoadoutScore).ToArray();
+        var tolerances = byScore.Select(t => GetSpreadTolerance(t, now)).ToArray();
+
+        // Unmatched tickets form a doubly linked list in score order, so walking outwards from an anchor skips
+        // tickets already taken by earlier matches. -1 means no neighbour.
+        var previous = new int[byScore.Length];
+        var next = new int[byScore.Length];
+        for (var i = 0; i < byScore.Length; i++)
+        {
+            previous[i] = i - 1;
+            next[i] = i + 1 < byScore.Length ? i + 1 : -1;
+        }
+
+        var matched = new bool[byScore.Length];
+        var anchorOrder = Enumerable.Range(0, byScore.Length).OrderBy(i => byScore[i].JoinedAt);
+        var matches = new List<List<MatchQueueTicket>>();
+        foreach (var anchor in anchorOrder)
+        {
+            if (matched[anchor])
             {
-                matchedTickets.Add(matchedTicket.Id);
+                continue;
             }
+
+            var members = TryBuildMatch(anchor, byScore, tolerances, previous, next);
+            if (members is null)
+            {
+                continue;
+            }
+
+            foreach (var member in members)
+            {
+                matched[member] = true;
+                Unlink(member, previous, next);
+            }
+
+            matches.Add(members.Select(i => byScore[i]).ToList());
+        }
+
+        return matches;
+    }
+
+    /// <summary>The members' indexes into <paramref name="byScore"/>, or null if the anchor can't make a match yet.</summary>
+    private static List<int>? TryBuildMatch(
+        int anchor,
+        MatchQueueTicket[] byScore,
+        int[] tolerances,
+        int[] previous,
+        int[] next)
+    {
+        var members = new List<int> { anchor };
+        var playerCount = byScore[anchor].UserIds.Count;
+        var minScore = byScore[anchor].LoadoutScore;
+        var maxScore = minScore;
+        // The smallest spread any member accepts; a match's spread can't exceed it.
+        var matchTolerance = tolerances[anchor];
+
+        var lower = previous[anchor];
+        var upper = next[anchor];
+        while (playerCount < MaxPlayersPerMatch)
+        {
+            // Past the match's tolerance on one side, everything further that way is too far as well.
+            if (lower != -1 && maxScore - byScore[lower].LoadoutScore > matchTolerance)
+            {
+                lower = -1;
+            }
+
+            if (upper != -1 && byScore[upper].LoadoutScore - minScore > matchTolerance)
+            {
+                upper = -1;
+            }
+
+            if (lower == -1 && upper == -1)
+            {
+                break;
+            }
+
+            // Take whichever side's next ticket is closer to the anchor.
+            var anchorScore = byScore[anchor].LoadoutScore;
+            var takeLower = upper == -1
+                || (lower != -1 && anchorScore - byScore[lower].LoadoutScore <= byScore[upper].LoadoutScore - anchorScore);
+            var candidate = takeLower ? lower : upper;
+            if (takeLower)
+            {
+                lower = previous[lower];
+            }
+            else
+            {
+                upper = next[upper];
+            }
+
+            var candidateTicket = byScore[candidate];
+            if (playerCount + candidateTicket.UserIds.Count > MaxPlayersPerMatch)
+            {
+                continue;
+            }
+
+            var newMin = Math.Min(minScore, candidateTicket.LoadoutScore);
+            var newMax = Math.Max(maxScore, candidateTicket.LoadoutScore);
+            var newTolerance = Math.Min(matchTolerance, tolerances[candidate]);
+            if (newMax - newMin > newTolerance)
+            {
+                continue;
+            }
+
+            members.Add(candidate);
+            playerCount += candidateTicket.UserIds.Count;
+            minScore = newMin;
+            maxScore = newMax;
+            matchTolerance = newTolerance;
+        }
+
+        return playerCount >= MinPlayersPerMatch ? members : null;
+    }
+
+    private static void Unlink(int index, int[] previous, int[] next)
+    {
+        if (previous[index] != -1)
+        {
+            next[previous[index]] = next[index];
+        }
+
+        if (next[index] != -1)
+        {
+            previous[next[index]] = previous[index];
         }
     }
 
-    /// <summary>The loadout score spread the ticket accepts right now, or null once it accepts any spread.</summary>
-    private static int? GetSpreadTolerance(MatchQueueTicket ticket, DateTime now)
+    /// <summary>The loadout score spread the ticket accepts right now; int.MaxValue once it accepts any spread.</summary>
+    private static int GetSpreadTolerance(MatchQueueTicket ticket, DateTime now)
     {
         var waited = now - ticket.JoinedAt;
         if (waited <= BaseToleranceWait)
@@ -224,6 +306,6 @@ public class MatchService
             return ExtendedLoadoutScoreSpreadTolerance;
         }
 
-        return null;
+        return int.MaxValue;
     }
 }

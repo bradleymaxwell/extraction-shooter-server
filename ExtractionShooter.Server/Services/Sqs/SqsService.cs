@@ -8,6 +8,8 @@ namespace ExtractionShooter.Server.Services.Sqs;
 
 public class SqsService
 {
+    private const int MaxMessagesPerBatch = 10;
+
     private readonly IAmazonSQS _client;
     private readonly ILogger<SqsService> _logger;
     private readonly ConcurrentDictionary<string, string> _queueUrlsByName = new();
@@ -27,6 +29,51 @@ public class SqsService
         };
 
         await _client.SendMessageAsync(request, cancellationToken);
+    }
+
+    /// <summary>
+    /// Sends the messages in batches of 10 (the SQS maximum), all batches at once. Returns the messages SQS didn't
+    /// accept, including whole batches whose request failed; the rest were sent.
+    /// </summary>
+    public async Task<IReadOnlyList<T>> SendMessageBatchAsync<T>(IReadOnlyList<T> messages, CancellationToken cancellationToken = default)
+        where T : SqsMessage
+    {
+        var batches = messages
+            .GroupBy(m => m.QueueName)
+            .SelectMany(queue => queue.Chunk(MaxMessagesPerBatch).Select(batch => (QueueName: queue.Key, Messages: batch)));
+
+        var failedPerBatch = await Task.WhenAll(batches.Select(batch => SendBatchAsync(batch.QueueName, batch.Messages, cancellationToken)));
+        return failedPerBatch.SelectMany(failed => failed).ToList();
+    }
+
+    private async Task<IReadOnlyList<T>> SendBatchAsync<T>(string queueName, T[] messages, CancellationToken cancellationToken)
+        where T : SqsMessage
+    {
+        try
+        {
+            var request = new SendMessageBatchRequest
+            {
+                QueueUrl = await GetQueueUrlAsync(queueName, cancellationToken),
+                // Entry IDs only need to be unique within the batch; the index maps failures back to messages.
+                Entries = messages
+                    .Select((message, index) => new SendMessageBatchRequestEntry(index.ToString(), JsonConvert.SerializeObject(message)))
+                    .ToList()
+            };
+
+            var response = await _client.SendMessageBatchAsync(request, cancellationToken);
+            var failed = response.Failed ?? [];
+            foreach (var entry in failed)
+            {
+                _logger.LogError("SQS rejected a message for queue {QueueName}: {Code} {Message}", queueName, entry.Code, entry.Message);
+            }
+
+            return failed.Select(entry => messages[int.Parse(entry.Id)]).ToList();
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException || !cancellationToken.IsCancellationRequested)
+        {
+            _logger.LogError(ex, "Failed to send a batch of {Count} messages to queue {QueueName}", messages.Length, queueName);
+            return messages;
+        }
     }
 
     /// <summary>

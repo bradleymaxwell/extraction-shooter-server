@@ -108,28 +108,39 @@ public class MatchRepository
         return rows.Select(r => r.ToTicket()).ToList();
     }
 
-    public async Task<IReadOnlyList<MatchQueueTicket>> GetTicketsWithinLoadoutScoreRangeAsync(string mapId, int minScore, int maxScore, int limit)
+    /// <summary>
+    /// Takes the tickets out of the queue, each into its match, in one statement. Their players stay unable to queue
+    /// until the tickets are deleted. Throws if any ticket was no longer queued, so the caller's transaction rolls back.
+    /// </summary>
+    public static async Task MarkTicketsMatchedAsync(IReadOnlyCollection<(Guid TicketId, Guid MatchId)> assignments, DatabaseTransaction transaction)
     {
-        await using var connection = await _dataSource.OpenConnectionAsync();
-        var rows = await connection.QueryAsync<TicketRow>(
-            $"""
-            {SelectTickets}
-            WHERE t.map_id = @MapId AND t.match_id IS NULL AND t.loadout_score BETWEEN @MinScore AND @MaxScore
-            GROUP BY t.id
-            ORDER BY t.loadout_score
-            LIMIT @Limit
+        var updated = await transaction.Connection.ExecuteAsync(
+            """
+            UPDATE match_tickets t
+            SET match_id = a.match_id, matched_at = now()
+            FROM unnest(@TicketIds, @MatchIds) AS a(ticket_id, match_id)
+            WHERE t.id = a.ticket_id AND t.match_id IS NULL
             """,
-            new { MapId = mapId, MinScore = minScore, MaxScore = maxScore, Limit = limit });
-        return rows.Select(r => r.ToTicket()).ToList();
+            new
+            {
+                TicketIds = assignments.Select(a => a.TicketId).ToArray(),
+                MatchIds = assignments.Select(a => a.MatchId).ToArray()
+            },
+            transaction.NpgsqlTransaction);
+
+        if (updated != assignments.Count)
+        {
+            throw new InvalidOperationException($"Expected to mark {assignments.Count} tickets matched but marked {updated}.");
+        }
     }
 
-    /// <summary>Takes the tickets out of the queue. Their players stay unable to queue until the tickets are deleted.</summary>
-    public async Task MarkTicketsMatchedAsync(IEnumerable<Guid> ticketIds, Guid matchId)
+    /// <summary>Puts the matches' tickets back in the queue, keeping their original join time.</summary>
+    public static async Task UnmarkTicketsMatchedAsync(IEnumerable<Guid> matchIds, DatabaseTransaction transaction)
     {
-        await using var connection = await _dataSource.OpenConnectionAsync();
-        await connection.ExecuteAsync(
-            "UPDATE match_tickets SET match_id = @MatchId, matched_at = now() WHERE id = ANY(@TicketIds)",
-            new { MatchId = matchId, TicketIds = ticketIds.ToArray() });
+        await transaction.Connection.ExecuteAsync(
+            "UPDATE match_tickets SET match_id = NULL, matched_at = NULL WHERE match_id = ANY(@MatchIds)",
+            new { MatchIds = matchIds.ToArray() },
+            transaction.NpgsqlTransaction);
     }
 
     /// <summary>Deletes the tickets and their players, so those players can queue again.</summary>
