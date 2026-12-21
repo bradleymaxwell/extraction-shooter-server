@@ -7,6 +7,7 @@ using Amazon.CDK.AWS.RDS;
 using Amazon.CDK.AWS.SQS;
 using Constructs;
 using ExtractionShooter.Server.Services.Matches;
+using ExtractionShooter.Server.Services.Metrics;
 using HealthCheck = Amazon.CDK.AWS.ElasticLoadBalancingV2.HealthCheck;
 
 namespace ExtractionShooter.Server.Infrastructure;
@@ -18,8 +19,17 @@ public class ApplicationStackProps : StackProps
     /// <summary>Subnets the instances run in: no internet route, AWS services through the network stack's VPC endpoints.</summary>
     public required SubnetSelection Subnets { get; init; }
 
-    /// <summary>The database the Api and GameHost connect to; both may read its credentials.</summary>
+    /// <summary>The database's security group: each service's instances are let in on the Postgres port.</summary>
+    public required ISecurityGroup DatabaseSecurityGroup { get; init; }
+
+    /// <summary>The database: each service's instances may log in (IAM authentication) as that service's role only.</summary>
     public required DatabaseInstance Database { get; init; }
+
+    /// <summary>The interface endpoints' security group: each service's instances are let in on HTTPS.</summary>
+    public required ISecurityGroup EndpointSecurityGroup { get; init; }
+
+    /// <summary>The region's S3 prefix list, for HTTPS to S3 through the gateway endpoint.</summary>
+    public required string S3PrefixListId { get; init; }
 
     /// <summary>Port the Api listens on, on each instance (the ASP.NET image default is 8080).</summary>
     public int ApiPort { get; init; } = 8080;
@@ -78,10 +88,18 @@ public class ApplicationStack : Stack
             DeadLetterQueue = new DeadLetterQueue { Queue = createMatchDeadLetterQueue, MaxReceiveCount = 5 }
         });
 
-        // Api: behind the ALB, the only thing the internet can reach.
+        // Api: behind the ALB, the only thing the internet can reach. Inbound is the app port from the ALB only (added
+        // by AddTargets below); replies to the ALB go back out through connection tracking, so there is no outbound
+        // rule to the ALB. It publishes create-match messages (SendMessageBatch is authorised by sqs:SendMessage).
         var api = CreateSpotGroup(
             "Api",
             props.ApiMaxInstances,
+            DatabaseStack.ApiUser,
+            new PolicyStatement(new PolicyStatementProps
+            {
+                Actions = ["sqs:GetQueueUrl", "sqs:SendMessage"],
+                Resources = [createMatchQueue.QueueArn]
+            }),
             props.UseLoadBalancerHealthCheck
                 ? HealthChecks.WithAdditionalChecks(new AdditionalHealthChecksOptions
                 {
@@ -89,7 +107,17 @@ public class ApplicationStack : Stack
                     GracePeriod = Duration.Minutes(2)
                 })
                 : HealthChecks.Ec2(new Ec2HealthChecksOptions { GracePeriod = Duration.Minutes(2) }));
-        createMatchQueue.GrantSendMessages(api.Role);
+
+        // Queue time metrics (MetricsService), to its own namespace only. PutMetricData has no resource ARN to scope to.
+        api.Role.AddToPolicy(new PolicyStatement(new PolicyStatementProps
+        {
+            Actions = ["cloudwatch:PutMetricData"],
+            Resources = ["*"],
+            Conditions = new Dictionary<string, object>
+            {
+                ["StringEquals"] = new Dictionary<string, object> { ["cloudwatch:namespace"] = MetricsService.Namespace }
+            }
+        }));
 
         var loadBalancer = new ApplicationLoadBalancer(this, "LoadBalancer", new ApplicationLoadBalancerProps
         {
@@ -124,12 +152,18 @@ public class ApplicationStack : Stack
             }
         });
 
-        // GameHost: no inbound traffic, it pulls create-match messages and runs the matches.
+        // GameHost: no inbound traffic. It receives create-match messages, runs the matches, and deletes each message
+        // once its match has started.
         var gameHost = CreateSpotGroup(
             "GameHost",
             props.GameHostMaxInstances,
+            DatabaseStack.GameHostUser,
+            new PolicyStatement(new PolicyStatementProps
+            {
+                Actions = ["sqs:GetQueueUrl", "sqs:ReceiveMessage", "sqs:DeleteMessage"],
+                Resources = [createMatchQueue.QueueArn]
+            }),
             HealthChecks.Ec2(new Ec2HealthChecksOptions { GracePeriod = Duration.Minutes(2) }));
-        createMatchQueue.GrantConsumeMessages(gameHost.Role);
 
         _ = new CfnOutput(this, "LoadBalancerUrl", new CfnOutputProps
         {
@@ -144,10 +178,20 @@ public class ApplicationStack : Stack
     private record SpotGroup(AutoScalingGroup Group, Role Role);
 
     /// <summary>
-    /// An Auto Scaling group of Spot instances for one service, starting at one instance and scaling on CPU. Its
-    /// instances may connect to the database and read its credentials.
+    /// An Auto Scaling group of Spot instances for one service, starting at one instance and scaling on CPU.
     /// </summary>
-    private SpotGroup CreateSpotGroup(string service, int maxInstances, HealthChecks healthChecks)
+    /// <remarks>
+    /// The instances' role can log in to the database as <paramref name="databaseUser"/> only (IAM authentication), do
+    /// what <paramref name="queueAccess"/> allows, and use SSM (Session Manager). Their security group allows no inbound traffic, and outbound only Postgres
+    /// to the database and HTTPS to the VPC endpoints and S3: security groups are stateful, so replies to traffic that
+    /// was let in need no outbound rule.
+    /// </remarks>
+    private SpotGroup CreateSpotGroup(
+        string service,
+        int maxInstances,
+        string databaseUser,
+        PolicyStatement queueAccess,
+        HealthChecks healthChecks)
     {
         if (maxInstances < 2)
         {
@@ -156,20 +200,49 @@ public class ApplicationStack : Stack
 
         var resourceName = $"extraction-shooter-{service.ToLowerInvariant()}";
 
-        // No SSH: connect with SSM Session Manager.
+        // No SSH: connect with SSM Session Manager, which needs the SSM managed policy.
         var role = new Role(this, $"{service}InstanceRole", new RoleProps
         {
+            RoleName = $"{resourceName}-instances",
             AssumedBy = new ServicePrincipal("ec2.amazonaws.com"),
             ManagedPolicies = [ManagedPolicy.FromAwsManagedPolicyName("AmazonSSMManagedInstanceCore")]
         });
-        
+        role.AddToPolicy(queueAccess);
+        // rds-db:connect for this one database user: lets the instances sign login tokens for it, and no other user.
+        _props.Database.GrantConnect(role, databaseUser);
+
         var securityGroup = new SecurityGroup(this, $"{service}SecurityGroup", new SecurityGroupProps
         {
             SecurityGroupName = $"{resourceName}-instances",
             Description = $"{service} instances",
             Vpc = _props.Vpc,
-            AllowAllOutbound = true
+            AllowAllOutbound = false
         });
+        securityGroup.AddEgressRule(Peer.SecurityGroupId(_props.DatabaseSecurityGroup.SecurityGroupId), Port.Tcp(DatabaseStack.Port), "Postgres");
+        securityGroup.AddEgressRule(Peer.SecurityGroupId(_props.EndpointSecurityGroup.SecurityGroupId), Port.Tcp(443), "AWS APIs through the VPC endpoints");
+        securityGroup.AddEgressRule(Peer.PrefixList(_props.S3PrefixListId), Port.Tcp(443), "S3 through the gateway endpoint (dnf repos, deployments)");
+
+        // The matching inbound rules on the database and the endpoints. Created here, in this stack, because rules
+        // created on their side would make those stacks depend on this one (a cycle).
+        _ = new CfnSecurityGroupIngress(this, $"DatabaseFrom{service}", new CfnSecurityGroupIngressProps
+        {
+            GroupId = _props.DatabaseSecurityGroup.SecurityGroupId,
+            SourceSecurityGroupId = securityGroup.SecurityGroupId,
+            IpProtocol = "tcp",
+            FromPort = DatabaseStack.Port,
+            ToPort = DatabaseStack.Port,
+            Description = $"Postgres from the {service} instances"
+        });
+        _ = new CfnSecurityGroupIngress(this, $"EndpointsFrom{service}", new CfnSecurityGroupIngressProps
+        {
+            GroupId = _props.EndpointSecurityGroup.SecurityGroupId,
+            SourceSecurityGroupId = securityGroup.SecurityGroupId,
+            IpProtocol = "tcp",
+            FromPort = 443,
+            ToPort = 443,
+            Description = $"HTTPS from the {service} instances"
+        });
+
         
         var launchTemplate = new LaunchTemplate(this, $"{service}LaunchTemplate", new LaunchTemplateProps
         {
@@ -232,20 +305,6 @@ public class ApplicationStack : Stack
         {
             TargetUtilizationPercent = _props.TargetCpuUtilization
         });
-
-        // Database: Postgres port from these instances, and read access to its generated credentials. The rule is
-        // created here rather than with AllowDefaultPortFrom, which would put it in the database stack and make that
-        // stack depend on this one (a cycle).
-        _ = new CfnSecurityGroupIngress(this, $"DatabaseFrom{service}", new CfnSecurityGroupIngressProps
-        {
-            GroupId = _props.Database.Connections.SecurityGroups[0].SecurityGroupId,
-            SourceSecurityGroupId = securityGroup.SecurityGroupId,
-            IpProtocol = "tcp",
-            FromPort = DatabaseStack.Port,
-            ToPort = DatabaseStack.Port,
-            Description = $"Postgres from the {service} instances"
-        });
-        _props.Database.Secret!.GrantRead(role);
 
         return new SpotGroup(group, role);
     }

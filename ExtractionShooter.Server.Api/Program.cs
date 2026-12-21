@@ -12,6 +12,7 @@ builder.Services.AddSwaggerGen();
 builder.Services.AddGameServices(builder.Configuration);
 builder.Services.AddHostedService<MatchQueueWorker>();
 builder.Services.AddHostedService<StaleTicketCleanupWorker>();
+builder.Services.AddHostedService<MetricsFlushWorker>();
 
 var app = builder.Build();
 

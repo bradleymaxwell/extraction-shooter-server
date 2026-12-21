@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using ExtractionShooter.Server.Infrastructure;
 using ExtractionShooter.Server.Services.Inbox;
+using ExtractionShooter.Server.Services.Metrics;
 using ExtractionShooter.Server.Services.Sqs;
 using ExtractionShooter.Server.Services.Stash;
 using Microsoft.Extensions.Logging;
@@ -27,6 +28,7 @@ public class MatchService
     private readonly DatabaseTransactionFactory _databaseTransactionFactory;
     private readonly ItemCatalog _itemCatalog;
     private readonly SqsService _sqsService;
+    private readonly MetricsService _metricsService;
     private readonly ILogger<MatchService> _logger;
 
     public MatchService(
@@ -36,6 +38,7 @@ public class MatchService
         DatabaseTransactionFactory databaseTransactionFactory,
         ItemCatalog itemCatalog,
         SqsService sqsService,
+        MetricsService metricsService,
         ILogger<MatchService> logger)
     {
         _matchRepository = matchRepository;
@@ -44,6 +47,7 @@ public class MatchService
         _databaseTransactionFactory = databaseTransactionFactory;
         _itemCatalog = itemCatalog;
         _sqsService = sqsService;
+        _metricsService = metricsService;
         _logger = logger;
     }
     
@@ -183,6 +187,13 @@ public class MatchService
 
         await transaction.CommitAsync();
 
+        // Queue time of every ticket whose match was published (committed above), i.e. per party.
+        var failedIds = failed.Select(m => m.MatchId).ToHashSet();
+        _metricsService.RecordQueueTimes(matches
+            .Zip(messages)
+            .Where(pair => !failedIds.Contains(pair.Second.MatchId))
+            .SelectMany(pair => pair.First.Select(ticket => now - ticket.JoinedAt)));
+
         _logger.LogInformation(
             "Queue tick: {TicketCount} tickets, {MatchCount} matches ({MatchedTicketCount} tickets), {FailedCount} failed to publish, " +
             "{TimedOutCount} tickets timed out; assemble {AssembleMs:F1}ms, mark {MarkMs:F1}ms, publish {PublishMs:F1}ms, total {TotalMs:F1}ms",
@@ -198,7 +209,6 @@ public class MatchService
 
         if (_logger.IsEnabled(LogLevel.Debug))
         {
-            var failedIds = failed.Select(m => m.MatchId).ToHashSet();
             foreach (var message in messages.Where(m => !failedIds.Contains(m.MatchId)))
             {
                 _logger.LogDebug(

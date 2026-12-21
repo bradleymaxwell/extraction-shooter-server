@@ -30,15 +30,38 @@ public class DatabaseStackProps : StackProps
 /// </summary>
 public class DatabaseStack : Stack
 {
-    private const string DatabaseName = "extraction_shooter";
+    public const string DatabaseName = "extraction_shooter";
     public const int Port = 5432;
 
-    /// <summary>The instance; its <c>Secret</c> holds the generated credentials, host and port as JSON.</summary>
+    /// <summary>
+    /// Each service's own Postgres role, logged into with IAM authentication (no password), and granted only the
+    /// tables and statements that service runs: see db/roles.sql, which creates them.
+    /// </summary>
+    public const string ApiUser = "api";
+    public const string GameHostUser = "gamehost";
+
+    /// <summary>
+    /// The instance. Its <c>Secret</c> is the admin login, a password, for applying the schema and roles; no instance
+    /// can read it. The services log in with IAM instead: see <see cref="ApiUser"/>.
+    /// </summary>
     public DatabaseInstance Database { get; }
+
+    /// <summary>
+    /// Allows no inbound traffic here: the stacks whose instances connect add Postgres from their own security groups.
+    /// </summary>
+    public SecurityGroup SecurityGroup { get; }
 
     public DatabaseStack(Construct scope, string id, DatabaseStackProps props) : base(scope, id, props)
     {
-        // Inbound rules are added by the stacks that connect to it, e.g. the application stack.
+        SecurityGroup = new SecurityGroup(this, "SecurityGroup", new SecurityGroupProps
+        {
+            SecurityGroupName = "extraction-shooter-postgres",
+            Description = "Postgres - from the instances that use it",
+            Vpc = props.Vpc,
+            // The database only answers connections; replies leave through the inbound rules' connection tracking.
+            AllowAllOutbound = false
+        });
+
         Database = new DatabaseInstance(this, "Postgres", new DatabaseInstanceProps
         {
             InstanceIdentifier = "extraction-shooter-postgres",
@@ -48,10 +71,14 @@ public class DatabaseStack : Stack
             InstanceType = props.InstanceType,
             Vpc = props.Vpc,
             VpcSubnets = props.Subnets,
+            SecurityGroups = [SecurityGroup],
             AvailabilityZone = props.AvailabilityZone,
             MultiAz = false,
             Port = Port,
             PubliclyAccessible = false,
+            // Lets roles granted rds_iam log in with a 15-minute token signed by their IAM credentials, instead of a
+            // password. Requires TLS, which RDS for PostgreSQL 15+ enforces by default (rds.force_ssl).
+            IamAuthentication = true,
             DatabaseName = DatabaseName,
             Credentials = Credentials.FromGeneratedSecret("shooter_admin", new CredentialsBaseOptions
             {
