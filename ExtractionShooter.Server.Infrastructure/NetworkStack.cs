@@ -114,9 +114,8 @@ public class NetworkStack : Stack
             AllowAllOutbound = false
         });
         AddInterfaceEndpoint("Sqs", InterfaceVpcEndpointAwsService.SQS); // match queue
-        AddInterfaceEndpoint("Ssm", InterfaceVpcEndpointAwsService.SSM); // Session Manager (no SSH)
+        AddInterfaceEndpoint("Ssm", InterfaceVpcEndpointAwsService.SSM); // Session Manager (no SSH). Agents from 3.3.40 on don't need ec2messages.
         AddInterfaceEndpoint("SsmMessages", InterfaceVpcEndpointAwsService.SSM_MESSAGES);
-        AddInterfaceEndpoint("Ec2Messages", InterfaceVpcEndpointAwsService.EC2_MESSAGES);
         AddInterfaceEndpoint("SecretsManager", InterfaceVpcEndpointAwsService.SECRETS_MANAGER); // admin login, for the database setup
         // CloudWatch metrics (the Api's queue time). Monitoring, not the project itself, so tagged out of its cost.
         var monitoring = AddInterfaceEndpoint("Monitoring", InterfaceVpcEndpointAwsService.CLOUDWATCH_MONITORING);

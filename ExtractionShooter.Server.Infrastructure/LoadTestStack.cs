@@ -20,16 +20,22 @@ public class LoadTestStackProps : StackProps
 
     /// <summary>
     /// Not burstable: k6 running out of CPU credits would show up as server latency. Memory depends on the number of
-    /// parties, about 0.5 MiB each (5 GiB for 20k players), not on the length of the run: see the Loadtest project's
-    /// ec2/run.sh.
+    /// parties, about 0.6 MiB each (6 GiB for 20k players), not on the length of the run: see the Loadtest project's
+    /// ec2/run.sh. 32 GiB is enough for more than 60k players.
     /// </summary>
-    public InstanceType InstanceType { get; init; } = InstanceType.Of(InstanceClass.C7I, InstanceSize.XLARGE);
+    public InstanceType InstanceType { get; init; } = InstanceType.Of(InstanceClass.M5, InstanceSize.XLARGE2);
+
+    /// <summary>
+    /// Spot costs about a tenth of on-demand. If AWS takes the instance back the run ends there, with the measurements
+    /// so far in S3. Turn it off for a run that has to finish.
+    /// </summary>
+    public bool Spot { get; init; } = true;
 }
 
 /// <summary>
 /// The machine that runs k6 (ExtractionShooter.Server.Loadtest) against the environment. In its own VPC, so it reaches
 /// the Api like a player does, through the ALB's public address, and has no route to the database or the instances.
-/// On-demand, not Spot: losing it would lose the run. Connect with Session Manager and run <c>loadtest</c>.
+/// Connect with Session Manager and run <c>loadtest</c>.
 /// </summary>
 public class LoadTestStack : Stack
 {
@@ -101,6 +107,9 @@ public class LoadTestStack : Stack
             "chmod -R a+rX /opt/loadtest",
             "chmod a+x /opt/loadtest/ec2/*.sh",
             "rm /tmp/k6.tar.gz /tmp/scripts.zip",
+            // Every player holds a connection, and the default range only has 28,000 ports per ALB address.
+            "echo 'net.ipv4.ip_local_port_range = 1024 65535' > /etc/sysctl.d/90-loadtest.conf",
+            "sysctl -q -p /etc/sysctl.d/90-loadtest.conf",
             "useradd --system --create-home --shell /sbin/nologin loadtest",
             "cat > /etc/loadtest.env <<'EOF'\n" +
                 $"BASE_URL={props.BaseUrl}\n" +
@@ -113,6 +122,19 @@ public class LoadTestStack : Stack
             // Last: once the command exists, the instance is ready.
             "ln -s /opt/loadtest/ec2/loadtest.sh /usr/local/bin/loadtest");
 
+        // Instance_ has no Spot option of its own, so it comes from a launch template, along with IMDSv2: the instance
+        // can only have one template, and RequireImdsv2 would make its own.
+        var launchTemplate = new CfnLaunchTemplate(this, "K6LaunchTemplate", new CfnLaunchTemplateProps
+        {
+            LaunchTemplateData = new CfnLaunchTemplate.LaunchTemplateDataProperty
+            {
+                MetadataOptions = new CfnLaunchTemplate.MetadataOptionsProperty { HttpTokens = "required" },
+                InstanceMarketOptions = props.Spot
+                    ? new CfnLaunchTemplate.InstanceMarketOptionsProperty { MarketType = "spot" }
+                    : null
+            }
+        });
+
         var instance = new Instance_(this, "K6", new InstanceProps
         {
             InstanceName = "extraction-shooter-loadtest",
@@ -123,13 +145,17 @@ public class LoadTestStack : Stack
             AssociatePublicIpAddress = true,
             SecurityGroup = securityGroup,
             Role = role,
-            RequireImdsv2 = true,
             // Per-minute-or-better CPU, to check k6 itself wasn't the bottleneck.
             DetailedMonitoring = true,
             UserData = userData,
             // The boot script only runs once, so a new script, Api address or k6 version needs a new instance.
             UserDataCausesReplacement = true
         });
+        ((CfnInstance)instance.Node.DefaultChild!).LaunchTemplate = new CfnInstance.LaunchTemplateSpecificationProperty
+        {
+            LaunchTemplateId = launchTemplate.Ref,
+            Version = launchTemplate.AttrLatestVersionNumber
+        };
 
         // The only way in to the Api. By public address, because the instance reaches the ALB from another VPC, over its
         // public side. The address lasts as long as the instance runs: after a stop and start, recreate this stack.

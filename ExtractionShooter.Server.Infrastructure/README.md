@@ -6,9 +6,9 @@ after each load test run, a stack for the k6 machine that comes and goes with th
 | Stack | What it creates |
 |---|---|
 | `ExtractionShooter-Network` (`NetworkStack`) | VPC (`10.0.0.0/16`) across two AZs, with a public, an application and a database `/20` subnet in each. No NAT gateway: VPC endpoints for S3, SQS, SSM, Secrets Manager and CloudWatch metrics instead. |
-| `ExtractionShooter-Database` (`DatabaseStack`) | RDS for PostgreSQL 17.9 (`db.m7g.xlarge`, 50 GiB gp3, encrypted) in the database subnets. The services log in with IAM authentication, no passwords; the admin's password is generated into Secrets Manager (`extraction-shooter/postgres`). Performance Insights is on. No backups, and deleted without a snapshot on teardown. |
-| `ExtractionShooter-Application` (`ApplicationStack`) | Two Auto Scaling groups of Spot instances in the application subnets, scaling on average CPU: the **Api** (2 to 8 instances), behind an internet-facing ALB (HTTP on 80) in the public subnets, and the **GameHost** (2 to 4). The `create-match` SQS queue between them, with `create-match-dlq` after 5 failed receives. |
-| `ExtractionShooter-LoadTest` (`LoadTestStack`) | The k6 machine: one on-demand `c7i.xlarge` in its own VPC, so it reaches the Api through the ALB's public address like a player does. See [Running a load test](#running-a-load-test). |
+| `ExtractionShooter-Database` (`DatabaseStack`) | RDS for PostgreSQL 17.9 (`db.m8g.xlarge`, 50 GiB gp3, encrypted) in the database subnets. The services log in with IAM authentication, no passwords; the admin's password is generated into Secrets Manager (`extraction-shooter/postgres`). Performance Insights is on. No backups, and deleted without a snapshot on teardown. |
+| `ExtractionShooter-Application` (`ApplicationStack`) | Two Auto Scaling groups of Spot instances in the application subnets, scaling on average CPU: the **Api** (5 to 8 instances), behind an internet-facing ALB (HTTP on 80) in the public subnets, and the **GameHost** (2 to 4). The `create-match` SQS queue between them, with `create-match-dlq` after 5 failed receives. |
+| `ExtractionShooter-LoadTest` (`LoadTestStack`) | The k6 machine: one Spot `m5.2xlarge` in its own VPC, so it reaches the Api through the ALB's public address like a player does. See [Running a load test](#running-a-load-test). |
 | `ExtractionShooter-BuildPipeline` (`BuildPipelineStack`) | The build pipeline: GitHub (CodeConnections) → CodeBuild → the artifacts S3 bucket, which the instances boot from. **Never torn down** (termination protection is on). See [Deployment](#deployment). |
 | `ExtractionShooter-Monitoring` (`MonitoringStack`) | The `extraction-shooter-loadtest` CloudWatch dashboard. **Never torn down** (termination protection is on): it references nothing in the other stacks and shows any run by its time range. See [Load test metrics](#load-test-metrics). |
 
@@ -19,7 +19,7 @@ AZs; they hold nothing and cost nothing. The Auto Scaling group is only given th
 scale into the second. Turn `SingleAz` off for prod.
 
 **No internet for the servers.** Only the public subnets (the ALB) have an internet route. The application subnets
-reach AWS through VPC endpoints: S3 (gateway, free: also serves the Amazon Linux 2023 package repos), SQS, and SSM (`ssm`, `ssmmessages`, `ec2messages`, for Session Manager) and Secrets Manager (the database setup function). Interface endpoints are billed per hour
+reach AWS through VPC endpoints: S3 (gateway, free: also serves the Amazon Linux 2023 package repos), SQS, and SSM (`ssm`, `ssmmessages`, for Session Manager) and Secrets Manager (the database setup function). Interface endpoints are billed per hour
 per AZ, so they're only in the AZs the instances use. Anything else the servers call needs its own endpoint, e.g.
 CloudWatch Logs (`logs`) or CodeDeploy (`codedeploy`, `codedeploy-commands-secure`). Nothing outside AWS is
 reachable: Microsoft's package feed included, so publish the Api self-contained or install .NET from the Amazon Linux
@@ -159,12 +159,16 @@ loadtest -e PARTIES=1500 -e RAMP=5m -e HOLD=10m    # ~2,800 players
 loadtest -e PARTIES=3000 -e RAMP=5m -e HOLD=10m    # ~5,700 players
 loadtest -e PARTIES=5500 -e RAMP=10m -e HOLD=15m   # ~10,400 players
 loadtest -e PARTIES=10600 -e RAMP=15m -e HOLD=3h   # ~20,100 players
+loadtest -e PARTIES=26300 -e RAMP=25m -e HOLD=2h   # ~50,000 players
 loadtest                          # follow a run that's already going
 sudo systemctl stop loadtest      # stop it early; still saves the results so far
 ```
 
 Work up to the full size, so that if something breaks it's clear roughly where. Keep the ramp long: CPU scaling takes
 minutes to react.
+
+The k6 machine is Spot, which costs about a tenth of on-demand. If AWS takes it back the run ends early, so for a long run
+that has to finish, deploy with `Spot = false` in `LoadTestStackProps`.
 
 The run carries on if the session drops. When it ends, `k6-summary.txt` and `k6-output.txt` are uploaded to
 `loadtest-results/{start time}/` in the artifacts bucket, which survives the teardown.
@@ -179,7 +183,7 @@ k6 inspect scenario.js > options.json
 python3 ec2/summarize.py raw options.json
 ```
 
-Check the k6 machine's memory with many players (`free -m`): about 0.5 MiB per party. Check its CPU (EC2 console, `extraction-shooter-loadtest`, Monitoring): near 100% means the
+Check the k6 machine's memory with many players (`free -m`): about 0.6 MiB per party. Check its CPU (EC2 console, `extraction-shooter-loadtest`, Monitoring): near 100% means the
 results measured k6, not the servers.
 
 The scripts are uploaded when the stack is deployed, so deploy it again after changing them: that replaces the instance.

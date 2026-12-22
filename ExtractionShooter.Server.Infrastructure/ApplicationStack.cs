@@ -54,10 +54,11 @@ public class ApplicationStackProps : StackProps
     public bool UseLoadBalancerHealthCheck { get; init; } = false;
 
     /// <summary>
-    /// Instances each group starts with and never goes below: two, so losing a Spot instance never takes a service down.
-    /// About enough for 10k players; the Api scales out beyond that.
+    /// Instances each group starts with and never goes below: at least two, so losing a Spot instance never takes a service
+    /// down. An Api instance (2 vCPUs) handles about 8k players at the CPU target. Five start a 50k player ramp far enough
+    /// ahead that scaling, which takes about 5 minutes, keeps up.
     /// </summary>
-    public int ApiMinInstances { get; init; } = 2;
+    public int ApiMinInstances { get; init; } = 5;
     public int GameHostMinInstances { get; init; } = 2;
 
     /// <summary>
@@ -401,10 +402,13 @@ public class ApplicationStack : Stack
             // IAM authentication: no password, the app signs a short-lived token as this user (GameServiceSetup).
             // Require encrypts but doesn't check the server's certificate; VerifyFull needs the RDS CA bundle.
             // The pool is capped so that both groups at their maximum (12 instances) stay under the database's connection
-            // limit, roughly 800 on a db.m7g.large; Npgsql's default of 100 each wouldn't.
+            // limit, roughly 1,700 on a 16 GiB database, and on an 8 GiB one too (800).
+            // No Reset On Close skips the DISCARD ALL before a pooled connection is reused, about 5% of the database's load
+            // at 20k players. Safe while nothing leaves state on a connection: no temp tables, session settings or
+            // session-level advisory locks (the matchmaking lock is transaction-scoped).
             ["ConnectionStrings__Postgres"] =
                 $"Host={_props.Database.DbInstanceEndpointAddress};Port={DatabaseStack.Port};" +
-                $"Database={DatabaseStack.DatabaseName};Username={databaseUser};SSL Mode=Require;Maximum Pool Size=60",
+                $"Database={DatabaseStack.DatabaseName};Username={databaseUser};SSL Mode=Require;Maximum Pool Size=60;No Reset On Close=true",
             ["Postgres__UseIamAuthentication"] = "true",
             // Queue times and match counts to CloudWatch, for the dashboard.
             ["Metrics__Enabled"] = "true"

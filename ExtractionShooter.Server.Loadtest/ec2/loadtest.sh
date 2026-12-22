@@ -11,10 +11,10 @@ if systemctl is-active --quiet loadtest; then
     exit 1
   fi
 else
-  # SIGINT makes k6 stop early but still print its summary.
+  # SIGINT makes k6 stop early; the results are still summarized and uploaded, which takes minutes after a long run.
   sudo systemd-run --quiet --collect --unit=loadtest --uid=loadtest \
     --property=EnvironmentFile=/etc/loadtest.env --property=LimitNOFILE=250000 \
-    --property=KillSignal=SIGINT --property=TimeoutStopSec=60 \
+    --property=KillSignal=SIGINT --property=TimeoutStopSec=15min \
     /opt/loadtest/ec2/run.sh "$@"
 fi
 
