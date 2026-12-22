@@ -54,10 +54,10 @@ public class ApplicationStackProps : StackProps
     public bool UseLoadBalancerHealthCheck { get; init; } = false;
 
     /// <summary>
-    /// Instances each group starts with and never goes below. Sized for a load test's ramp to 10k players: CPU scaling
-    /// takes minutes to react, too late for a group that starts at one.
+    /// Instances each group starts with and never goes below: two, so losing a Spot instance never takes a service down.
+    /// About enough for 10k players; the Api scales out beyond that.
     /// </summary>
-    public int ApiMinInstances { get; init; } = 3;
+    public int ApiMinInstances { get; init; } = 2;
     public int GameHostMinInstances { get; init; } = 2;
 
     /// <summary>
@@ -68,7 +68,7 @@ public class ApplicationStackProps : StackProps
     public int GameHostMaxInstances { get; init; } = 4;
 
     /// <summary>
-    /// Instance size range for both groups. Spot capacity is picked from every current-generation type that fits.
+    /// Instance size range for both groups. Spot capacity is picked from every type that fits.
     /// </summary>
     public int MinVCpus { get; init; } = 2;
     public int MaxVCpus { get; init; } = 4;
@@ -345,12 +345,14 @@ public class ApplicationStack : Stack
                         {
                             VCpuCount = new CfnAutoScalingGroup.VCpuCountRequestProperty { Min = _props.MinVCpus, Max = _props.MaxVCpus },
                             MemoryMiB = new CfnAutoScalingGroup.MemoryMiBRequestProperty { Min = _props.MinMemoryMiB },
-                            InstanceGenerations = ["current"],
+                            // Previous generations (m5, c5a, m6i) are often the cheapest Spot capacity.
+                            InstanceGenerations = ["current", "previous"],
                             // Burstable (t-family) instances throttle once their CPU credits run out, which skews load tests.
                             BurstablePerformance = "excluded",
                             // Flex instances (c7i-flex, m7i-flex) aren't burstable by that definition but only sustain
-                            // about 40% of their CPU, with the same effect.
-                            ExcludedInstanceTypes = ["*flex*"]
+                            // about 40% of their CPU, with the same effect. The 4th generation and older are much slower
+                            // per vCPU.
+                            ExcludedInstanceTypes = ["*flex*", "m4.*", "c4.*", "r4.*", "m3.*", "c3.*", "r3.*", "i2.*"]
                         }
                     }
                 ]

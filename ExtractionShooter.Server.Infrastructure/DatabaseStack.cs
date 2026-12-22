@@ -27,10 +27,12 @@ public class DatabaseStackProps : StackProps
 
     /// <summary>
     /// Not burstable: a t-class database runs out of CPU credits under sustained load and skews load tests.
+    /// An xlarge for 20k players: a large was at 16% CPU with 2,900, which puts it near 90% at 20k.
     /// </summary>
-    public InstanceType InstanceType { get; init; } = InstanceType.Of(InstanceClass.M7G, InstanceSize.LARGE);
+    public InstanceType InstanceType { get; init; } = InstanceType.Of(InstanceClass.M7G, InstanceSize.XLARGE);
 
-    public int AllocatedStorageGiB { get; init; } = 20;
+    /// <summary>Room for a run of several hours at 20k players, WAL included.</summary>
+    public int AllocatedStorageGiB { get; init; } = 50;
 }
 
 /// <summary>

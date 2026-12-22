@@ -18,8 +18,12 @@ public class LoadTestStackProps : StackProps
     /// <summary>Where results go, under <see cref="LoadTestStack.ResultsPrefix"/>: a bucket that outlives the run.</summary>
     public required IBucket ResultsBucket { get; init; }
 
-    /// <summary>Not burstable: k6 running out of CPU credits would show up as server latency.</summary>
-    public InstanceType InstanceType { get; init; } = InstanceType.Of(InstanceClass.C7I, InstanceSize.XLARGE);
+    /// <summary>
+    /// Not burstable: k6 running out of CPU credits would show up as server latency. 16 GiB because k6 keeps every
+    /// measurement until the end (about 210 bytes per request) on top of about 0.5 MiB per party: roughly 11 GiB for three
+    /// hours at 20k players.
+    /// </summary>
+    public InstanceType InstanceType { get; init; } = InstanceType.Of(InstanceClass.M7I, InstanceSize.XLARGE);
 }
 
 /// <summary>
@@ -52,7 +56,7 @@ public class LoadTestStack : Stack
             Vpc = vpc,
             AllowAllOutbound = false
         });
-        securityGroup.AddEgressRule(Peer.AnyIpv4(), Port.Tcp(80), "The Api's ALB");
+        securityGroup.AddEgressRule(Peer.AnyIpv4(), Port.Tcp(80), "The Api, through its ALB");
         securityGroup.AddEgressRule(Peer.AnyIpv4(), Port.Tcp(443), "AWS APIs, package repos and the k6 download");
 
         var role = new Role(this, "Role", new RoleProps
