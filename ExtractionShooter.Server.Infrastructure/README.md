@@ -1,13 +1,14 @@
 # Infrastructure
 
 AWS CDK app (C#) for the cloud infrastructure: one environment, as three stacks deployed in this order and torn down
-after each load test run, plus a monitoring stack that stays. Resource names start with `extraction-shooter`.
+after each load test run, plus a monitoring stack and a build pipeline stack that stay. Resource names start with `extraction-shooter`.
 
 | Stack | What it creates |
 |---|---|
 | `ExtractionShooter-Network` (`NetworkStack`) | VPC (`10.0.0.0/16`) across two AZs, with a public, an application and a database `/20` subnet in each. No NAT gateway: VPC endpoints for S3, SQS, SSM and CloudWatch metrics instead. |
 | `ExtractionShooter-Database` (`DatabaseStack`) | RDS for PostgreSQL 17.9 (`db.m7g.large`, 20 GiB gp3, encrypted) in the database subnets. The services log in with IAM authentication, no passwords; the admin's password is generated into Secrets Manager (`extraction-shooter/postgres`). Performance Insights is on. No backups, and deleted without a snapshot on teardown. |
 | `ExtractionShooter-Application` (`ApplicationStack`) | Two Auto Scaling groups of Spot instances in the application subnets, each starting at 1 (max 4) and scaling on average CPU: the **Api**, behind an internet-facing ALB (HTTP on 80) in the public subnets, and the **GameHost**. The `create-match` SQS queue between them, with `create-match-dlq` after 5 failed receives. |
+| `ExtractionShooter-Pipeline` (`PipelineStack`) | The build pipeline: GitHub (CodeConnections) → CodeBuild → the artifacts S3 bucket, which the instances boot from. **Never torn down** (termination protection is on). See [Deployment](#deployment). |
 | `ExtractionShooter-Monitoring` (`MonitoringStack`) | The `extraction-shooter-loadtest` CloudWatch dashboard. **Never torn down** (termination protection is on): it references nothing in the other stacks and shows any run by its time range. See [Load test metrics](#load-test-metrics). |
 
 **Single AZ.** By default (`NetworkStackProps.SingleAz`) the instances, the database and the VPC endpoints all run in
@@ -26,6 +27,12 @@ repos.
 **Instances.** Spot only, for both groups. Any current-generation, non-burstable x86_64 type with 2–4 vCPUs and at
 least 4 GiB is a candidate (`price-capacity-optimized`). Amazon Linux 2023, IMDSv2 only, no SSH: connect with SSM
 Session Manager.
+
+**Apps.** Each instance's boot script (user data) downloads its service's build from the artifacts bucket and runs it
+as a systemd service (`extraction-shooter-api`, `extraction-shooter-gamehost`) as an unprivileged user, configured
+by environment variables in `/etc/extraction-shooter/`: `Production`, the database endpoint and user with IAM
+authentication, and for the Api the port and `Metrics:Enabled`. Logs: `journalctl -u extraction-shooter-api` through
+Session Manager; the boot script's in `/var/log/cloud-init-output.log`.
 
 **Queue names.** The server looks queues up by name, so this project references `ExtractionShooter.Server` and names
 the queues from `CreateMatchMessage.Queue`: `create-match` and `create-match-dlq`, as in local dev.
@@ -46,6 +53,7 @@ service, another table or statement), widen the matching place below, or it fail
 | SQS `create-match` | `GetQueueUrl`, `SendMessage` (also covers `SendMessageBatch`) | `GetQueueUrl`, `ReceiveMessage`, `DeleteMessage` |
 | RDS | `rds-db:connect` as database user `api` | `rds-db:connect` as database user `gamehost` |
 | CloudWatch | `PutMetricData` to the `ExtractionShooter` namespace only | none |
+| S3 artifacts bucket | `GetObject` on its own builds only (`latest/api.tar.gz`, `builds/api/*`) | same, for `gamehost` |
 | SSM | `AmazonSSMManagedInstanceCore` (Session Manager) | same |
 
 Neither can read the admin secret or log in as the other's database user. The SSM managed policy is the only AWS-managed (and broader) policy; it's what
@@ -84,16 +92,48 @@ Run from this folder.
 ```sh
 npx aws-cdk@2 synth                      # print the CloudFormation templates
 npx aws-cdk@2 diff --all                 # compare with what's deployed
-npx aws-cdk@2 deploy --all               # deploy every stack, in dependency order (the monitoring stack is a no-op once it exists)
+npx aws-cdk@2 deploy --all               # deploy every stack, in dependency order (the monitoring and pipeline stacks are no-ops once they exist)
 
 # Tear the environment down after a run (stops the ALB, RDS, instance and endpoint charges). Not --all: the
-# monitoring stack is protected and would make it fail.
+# monitoring and pipeline stacks are protected and would make it fail.
 npx aws-cdk@2 destroy ExtractionShooter-Application ExtractionShooter-Database ExtractionShooter-Network
 ```
 
 Cross-stack values use `Fn::GetStackOutput` (the `defaultCrossStackReferences: weak` flag), not exports, so changing
 a stack's outputs never blocks a deploy. The flip side is that CloudFormation won't stop a stack being destroyed while
 another still uses it: destroy all three environment stacks together, as above, which goes in reverse dependency order.
+
+## Deployment
+
+The pipeline (`PipelineStack`) builds the latest `master` when it's started, at the start of a run, before deploying
+the environment; pushes don't start it. To start it by hand: CodePipeline console, `extraction-shooter`, "Release
+change", or:
+
+```sh
+aws codepipeline start-pipeline-execution --name extraction-shooter
+```
+
+1. **Source:** the repository through a CodeConnections GitHub connection. No GitHub token is stored anywhere.
+2. **Build** (CodeBuild, `extraction-shooter-build`): a self-contained `linux-x64` publish of the Api and the GameHost
+   (the instances need no .NET runtime, and have no internet to fetch one), each packed with a `version.txt` holding
+   the commit; the Api's also has `db/`. Uploaded to the artifacts bucket as `builds/{service}/{commit}.tar.gz`, then
+   copied to `latest/{service}.tar.gz`. A failed build never reaches `latest/`.
+
+Instances only read the build **at boot**, so:
+
+- Build **before** deploying the environment; new instances (scale-out, Spot replacements) boot with whatever is
+  `latest` then.
+- To get a new build onto a running environment, start an instance refresh on each Auto Scaling group.
+- To rerun a past build: `npx aws-cdk@2 deploy ExtractionShooter-Application -c buildVersion=<commit>`. Builds are
+  kept 90 days.
+
+**Once, after the pipeline stack's first deploy:** finish the GitHub connection. Console: Developer Tools → Settings →
+Connections → `extraction-shooter-github` → "Update pending connection", and install the AWS Connector GitHub app
+on the repository only. Until then the source stage fails.
+
+**Cost:** CodePipeline V2 bills per action-minute ($0.002) and CodeBuild per build-minute (small, about $0.005), so
+a few cents per build; nothing while idle. CodePipeline also runs once by itself when the pipeline is first created
+(it fails at the source stage until the connection is finished, which is harmless). Build logs: CloudWatch `/extraction-shooter/build`, kept a month.
 
 ## Load test metrics
 
@@ -149,14 +189,10 @@ Each environment is fully torn down between runs, including the database (no sna
 
 ## Not done yet
 
-- **Nothing runs on the instances.** Deploying the Api and GameHost is the next step. Until then the ALB health checks fail, so
-  `UseLoadBalancerHealthCheck` stays `false` to stop the group replacing instances for it.
-- **The Api needs a `/health` endpoint** returning 200. It also calls `UseHttpsRedirection()`, which would redirect
-  the ALB's plain-HTTP requests, health checks included.
+- **`UseLoadBalancerHealthCheck`** is still `false`: turn it on once a deploy has shown the Api passing the ALB's
+  health checks, so the group replaces instances whose app is down.
 - **The schema and roles** (`db/init.sql`, `db/roles.sql`) aren't applied to the RDS database. RDS is only reachable
   from inside the VPC, so this needs running from there, with the admin password.
-- **The apps' AWS configuration.** Each needs `ConnectionStrings:Postgres` set to
-  `Host=<DatabaseEndpoint>;Port=5432;Database=extraction_shooter;Username=api;SSL Mode=Require` (`gamehost` for the
-  GameHost) and `Postgres:UseIamAuthentication=true`; the Api also `Metrics:Enabled=true`. `Require` encrypts but doesn't check the server's certificate;
-  `VerifyFull` would, once the RDS CA bundle is shipped with the app.
+- **Database TLS** is `SSL Mode=Require`: encrypted, but the server's certificate isn't checked. `VerifyFull` would,
+  once the RDS CA bundle is shipped with the build.
 - **HTTPS** needs a domain and an ACM certificate on the listener.

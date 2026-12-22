@@ -21,10 +21,15 @@ if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
     app.UseSwaggerUI();
+
+    // Only locally: in AWS the ALB serves plain HTTP (no certificate yet), so a redirect would break every request,
+    // health checks included.
+    app.UseHttpsRedirection();
 }
 
-app.UseHttpsRedirection();
-
 app.MapControllers();
+
+// For the ALB's health checks.
+app.MapGet("/health", () => Results.Ok());
 
 app.Run();

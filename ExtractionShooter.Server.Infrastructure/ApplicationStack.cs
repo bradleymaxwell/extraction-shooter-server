@@ -4,6 +4,7 @@ using Amazon.CDK.AWS.EC2;
 using Amazon.CDK.AWS.ElasticLoadBalancingV2;
 using Amazon.CDK.AWS.IAM;
 using Amazon.CDK.AWS.RDS;
+using Amazon.CDK.AWS.S3;
 using Amazon.CDK.AWS.SQS;
 using Constructs;
 using ExtractionShooter.Server.Services.Matches;
@@ -30,6 +31,15 @@ public class ApplicationStackProps : StackProps
 
     /// <summary>The region's S3 prefix list, for HTTPS to S3 through the gateway endpoint.</summary>
     public required string S3PrefixListId { get; init; }
+
+    /// <summary>The pipeline's artifacts bucket: each instance downloads its service's build from it at boot.</summary>
+    public required IBucket ArtifactsBucket { get; init; }
+
+    /// <summary>
+    /// Which build the instances run: "latest" (the newest one the pipeline published) or a commit id, to rerun a past
+    /// build. Only read at boot, so a new build reaches running instances on the next instance refresh or redeploy.
+    /// </summary>
+    public string BuildVersion { get; init; } = "latest";
 
     /// <summary>Port the Api listens on, on each instance (the ASP.NET image default is 8080).</summary>
     public int ApiPort { get; init; } = 8080;
@@ -93,6 +103,13 @@ public class ApplicationStack : Stack
         // rule to the ALB. It publishes create-match messages (SendMessageBatch is authorised by sqs:SendMessage).
         var api = CreateSpotGroup(
             "Api",
+            "ExtractionShooter.Server.Api",
+            new Dictionary<string, string>
+            {
+                ["ASPNETCORE_URLS"] = $"http://+:{props.ApiPort}",
+                // Queue times to CloudWatch, for the dashboard.
+                ["Metrics__Enabled"] = "true"
+            },
             props.ApiMaxInstances,
             DatabaseStack.ApiUser,
             new PolicyStatement(new PolicyStatementProps
@@ -156,6 +173,12 @@ public class ApplicationStack : Stack
         // once its match has started.
         var gameHost = CreateSpotGroup(
             "GameHost",
+            "ExtractionShooter.Server.GameHost",
+            new Dictionary<string, string>
+            {
+                // Only its /health endpoint listens, and only for checks from the instance itself.
+                ["ASPNETCORE_URLS"] = "http://127.0.0.1:8080"
+            },
             props.GameHostMaxInstances,
             DatabaseStack.GameHostUser,
             new PolicyStatement(new PolicyStatementProps
@@ -182,12 +205,14 @@ public class ApplicationStack : Stack
     /// </summary>
     /// <remarks>
     /// The instances' role can log in to the database as <paramref name="databaseUser"/> only (IAM authentication), do
-    /// what <paramref name="queueAccess"/> allows, and use SSM (Session Manager). Their security group allows no inbound traffic, and outbound only Postgres
+    /// what <paramref name="queueAccess"/> allows, read its own service's builds, and use SSM (Session Manager). Their security group allows no inbound traffic, and outbound only Postgres
     /// to the database and HTTPS to the VPC endpoints and S3: security groups are stateful, so replies to traffic that
     /// was let in need no outbound rule.
     /// </remarks>
     private SpotGroup CreateSpotGroup(
         string service,
+        string executable,
+        Dictionary<string, string> environment,
         int maxInstances,
         string databaseUser,
         PolicyStatement queueAccess,
@@ -210,6 +235,17 @@ public class ApplicationStack : Stack
         role.AddToPolicy(queueAccess);
         // rds-db:connect for this one database user: lets the instances sign login tokens for it, and no other user.
         _props.Database.GrantConnect(role, databaseUser);
+        // Its own service's builds only, and nothing else in the bucket (not even listing it).
+        var buildsKey = service.ToLowerInvariant();
+        role.AddToPolicy(new PolicyStatement(new PolicyStatementProps
+        {
+            Actions = ["s3:GetObject"],
+            Resources =
+            [
+                _props.ArtifactsBucket.ArnForObjects($"{PipelineStack.LatestPrefix}/{buildsKey}.tar.gz"),
+                _props.ArtifactsBucket.ArnForObjects($"{PipelineStack.BuildsPrefix}/{buildsKey}/*")
+            ]
+        }));
 
         var securityGroup = new SecurityGroup(this, $"{service}SecurityGroup", new SecurityGroupProps
         {
@@ -243,11 +279,11 @@ public class ApplicationStack : Stack
             Description = $"HTTPS from the {service} instances"
         });
 
-        
         var launchTemplate = new LaunchTemplate(this, $"{service}LaunchTemplate", new LaunchTemplateProps
         {
             LaunchTemplateName = resourceName,
             MachineImage = MachineImage.LatestAmazonLinux2023(),
+            UserData = CreateUserData(resourceName, buildsKey, executable, databaseUser, environment),
             Role = role,
             SecurityGroup = securityGroup,
             RequireImdsv2 = true,
@@ -286,7 +322,10 @@ public class ApplicationStack : Stack
                             MemoryMiB = new CfnAutoScalingGroup.MemoryMiBRequestProperty { Min = _props.MinMemoryMiB },
                             InstanceGenerations = ["current"],
                             // Burstable (t-family) instances throttle once their CPU credits run out, which skews load tests.
-                            BurstablePerformance = "excluded"
+                            BurstablePerformance = "excluded",
+                            // Flex instances (c7i-flex, m7i-flex) aren't burstable by that definition but only sustain
+                            // about 40% of their CPU, with the same effect.
+                            ExcludedInstanceTypes = ["*flex*"]
                         }
                     }
                 ]
@@ -307,5 +346,82 @@ public class ApplicationStack : Stack
         });
 
         return new SpotGroup(group, role);
+    }
+
+    /// <summary>
+    /// Boot script: downloads the service's build from the artifacts bucket (through the S3 gateway endpoint) and runs
+    /// it as a systemd service, configured by environment variables. Logs: <c>journalctl -u {name}</c> through Session
+    /// Manager; the boot script's own in <c>/var/log/cloud-init-output.log</c>.
+    /// </summary>
+    private UserData CreateUserData(
+        string name,
+        string buildsKey,
+        string executable,
+        string databaseUser,
+        Dictionary<string, string> environment)
+    {
+        var key = _props.BuildVersion == "latest"
+            ? $"{PipelineStack.LatestPrefix}/{buildsKey}.tar.gz"
+            : $"{PipelineStack.BuildsPrefix}/{buildsKey}/{_props.BuildVersion}.tar.gz";
+        var installDirectory = $"/opt/{name}";
+
+        var settings = new Dictionary<string, string>
+        {
+            ["ASPNETCORE_ENVIRONMENT"] = "Production",
+            ["AWS_REGION"] = Region,
+            // IAM authentication: no password, the app signs a short-lived token as this user (GameServiceSetup).
+            // Require encrypts but doesn't check the server's certificate; VerifyFull needs the RDS CA bundle.
+            ["ConnectionStrings__Postgres"] =
+                $"Host={_props.Database.DbInstanceEndpointAddress};Port={DatabaseStack.Port};" +
+                $"Database={DatabaseStack.DatabaseName};Username={databaseUser};SSL Mode=Require",
+            ["Postgres__UseIamAuthentication"] = "true"
+        };
+        foreach (var (variable, value) in environment)
+        {
+            settings[variable] = value;
+        }
+
+        var userData = UserData.ForLinux();
+        userData.AddCommands(
+            "set -euo pipefail",
+            // .NET needs ICU, which the AMI may not have. From the AL2023 repos, through the S3 gateway endpoint.
+            "dnf install -y libicu",
+            "useradd --system --no-create-home --shell /sbin/nologin extraction-shooter",
+            $"mkdir -p {installDirectory} /etc/extraction-shooter",
+            $"aws s3 cp 's3://{_props.ArtifactsBucket.BucketName}/{key}' /tmp/build.tar.gz --region {Region}",
+            $"tar -xzf /tmp/build.tar.gz -C {installDirectory}",
+            "rm /tmp/build.tar.gz",
+            $"echo \"Build: $(cat {installDirectory}/version.txt)\"",
+            $"cat > /etc/extraction-shooter/{name}.env <<'EOF'\n" +
+                string.Join("\n", settings.Select(setting => $"{setting.Key}={setting.Value}")) +
+                "\nEOF",
+            $"chmod 640 /etc/extraction-shooter/{name}.env",
+            $"cat > /etc/systemd/system/{name}.service <<'EOF'\n" +
+                "[Unit]\n" +
+                $"Description={name}\n" +
+                "After=network-online.target\n" +
+                "Wants=network-online.target\n" +
+                "\n" +
+                "[Service]\n" +
+                "User=extraction-shooter\n" +
+                $"WorkingDirectory={installDirectory}\n" +
+                $"ExecStart={installDirectory}/{executable}\n" +
+                $"EnvironmentFile=/etc/extraction-shooter/{name}.env\n" +
+                // A writable home for .NET's own files, owned by the service user.
+                "StateDirectory=extraction-shooter\n" +
+                "Environment=HOME=/var/lib/extraction-shooter\n" +
+                "Restart=always\n" +
+                "RestartSec=5\n" +
+                // One socket per connection: the default 1024 would cap concurrent connections under load.
+                "LimitNOFILE=65536\n" +
+                // Within the 2-minute Spot interruption notice.
+                "TimeoutStopSec=30\n" +
+                "\n" +
+                "[Install]\n" +
+                "WantedBy=multi-user.target\n" +
+                "EOF",
+            "systemctl daemon-reload",
+            $"systemctl enable --now {name}");
+        return userData;
     }
 }
