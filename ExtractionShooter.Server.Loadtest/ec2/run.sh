@@ -10,7 +10,8 @@ results=$(mktemp -d)
 
 echo "Run $name against $BASE_URL: ${*:-defaults}" | tee "$results/k6-output.txt"
 # In a subshell that takes interrupts again: k6 would inherit the ignored one.
-(trap - INT; exec k6 run --no-color -e BASE_URL="$BASE_URL" "$@" scenario.js) 2>&1 | tee -i -a "$results/k6-output.txt"
+(trap - INT; exec k6 run --no-color --summary-trend-stats="avg,min,med,max,p(90),p(95),p(99)" \
+  -e BASE_URL="$BASE_URL" "$@" scenario.js) 2>&1 | tee -i -a "$results/k6-output.txt"
 status=${PIPESTATUS[0]}
 
 # The summary is the same output without the progress lines.
