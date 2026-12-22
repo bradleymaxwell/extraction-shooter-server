@@ -34,7 +34,9 @@ var database = new DatabaseStack(app, $"{stackPrefix}-Database", new DatabaseSta
     Description = "Extraction Shooter: RDS for PostgreSQL",
     Vpc = network.Vpc,
     Subnets = network.DatabaseSubnets,
-    AvailabilityZone = network.PinnedAvailabilityZone
+    AvailabilityZone = network.PinnedAvailabilityZone,
+    SetupSubnets = network.ApplicationSubnets,
+    EndpointSecurityGroup = network.EndpointSecurityGroup
 });
 
 var application = new ApplicationStack(app, $"{stackPrefix}-Application", new ApplicationStackProps
@@ -55,5 +57,15 @@ foreach (var stack in new Stack[] { network, database, application })
 {
     Tags.Of(stack).Add(CostScope.Key, CostScope.Project);
 }
+
+// Only while load testing: deployed after the environment, torn down with it.
+var loadTest = new LoadTestStack(app, $"{stackPrefix}-LoadTest", new LoadTestStackProps
+{
+    Description = "Extraction Shooter: the k6 instance, in its own VPC",
+    BaseUrl = application.BaseUrl,
+    LoadBalancerSecurityGroup = application.LoadBalancerSecurityGroup,
+    ResultsBucket = buildPipeline.ArtifactsBucket
+});
+Tags.Of(loadTest).Add(CostScope.Key, CostScope.LoadTest);
 
 app.Synth();

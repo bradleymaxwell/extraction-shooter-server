@@ -1,4 +1,5 @@
 using ExtractionShooter.Server.Services.Matches;
+using ExtractionShooter.Server.Services.Metrics;
 using ExtractionShooter.Server.Services.Stash;
 
 namespace ExtractionShooter.Server.GameHost.Matches;
@@ -33,17 +34,19 @@ public class MatchSimulator
     private readonly ItemCatalog _itemCatalog;
     private readonly MatchRepository _matchRepository;
     private readonly MatchService _matchService;
+    private readonly MetricsService _metricsService;
     private readonly ILogger<MatchSimulator> _logger;
     private readonly Random _random = new();
     private readonly Dictionary<int, List<Action>> _scheduledEventsByTick = new();
     private Guid _matchId;
     private IDictionary<Guid, List<Player>> _teams = new Dictionary<Guid, List<Player>>();
 
-    public MatchSimulator(ItemCatalog itemCatalog, MatchRepository matchRepository, MatchService matchService, ILogger<MatchSimulator> logger)
+    public MatchSimulator(ItemCatalog itemCatalog, MatchRepository matchRepository, MatchService matchService, MetricsService metricsService, ILogger<MatchSimulator> logger)
     {
         _itemCatalog = itemCatalog;
         _matchRepository = matchRepository;
         _matchService = matchService;
+        _metricsService = metricsService;
         _logger = logger;
     }
 
@@ -67,6 +70,7 @@ public class MatchSimulator
 
             _logger.LogInformation("[{MatchId}] Match finished", _matchId);
             await _matchService.ApplyMatchResultsAsync(AllPlayers);
+            _metricsService.RecordMatchSimulated();
         }
         catch (Exception ex)
         {

@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <!-- The Lambda functions, one folder each. Published and deployed by the CDK stacks that use them (see DatabaseStack). -->
+    <PropertyGroup>
+        <OutputType>Exe</OutputType>
+        <TargetFramework>net8.0</TargetFramework>
+        <Nullable>enable</Nullable>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <!-- The file name Lambda's OS-only runtime starts. -->
+        <AssemblyName>bootstrap</AssemblyName>
+        <!-- That runtime has no ICU. -->
+        <InvariantGlobalization>true</InvariantGlobalization>
+    </PropertyGroup>
+
+    <ItemGroup>
+      <PackageReference Include="Amazon.Lambda.RuntimeSupport" Version="2.3.3" />
+      <PackageReference Include="AWSSDK.SecretsManager" Version="4.1.100.1" />
+      <PackageReference Include="Npgsql" Version="10.0.1" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <EmbeddedResource Include="DatabaseSetup\init.sql" LogicalName="init.sql" />
+      <EmbeddedResource Include="DatabaseSetup\roles.sql" LogicalName="roles.sql" />
+    </ItemGroup>
+
+</Project>

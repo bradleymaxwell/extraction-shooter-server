@@ -1,6 +1,6 @@
-using ExtractionShooter.Server.Services.Metrics;
+using Microsoft.Extensions.Hosting;
 
-namespace ExtractionShooter.Server.Api.Workers;
+namespace ExtractionShooter.Server.Services.Metrics;
 
 /// <summary>
 /// Sends the buffered custom metrics to CloudWatch once a minute (CloudWatch's standard resolution), and once more on

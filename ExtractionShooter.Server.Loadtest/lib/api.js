@@ -3,13 +3,14 @@ import http from 'k6/http';
 const BASE_URL = __ENV.BASE_URL || 'http://localhost:5011';
 const JSON_HEADERS = { 'Content-Type': 'application/json' };
 
+// Requests are async, so the players in a party can act at the same time.
 // Every request carries a fixed `name` tag so metrics group per endpoint rather than per URL (query strings differ).
 function get(path, name) {
-  return http.get(`${BASE_URL}${path}`, { tags: { name } });
+  return http.asyncRequest('GET', `${BASE_URL}${path}`, null, { tags: { name } });
 }
 
 function post(path, body, name) {
-  return http.post(`${BASE_URL}${path}`, JSON.stringify(body), { headers: JSON_HEADERS, tags: { name } });
+  return http.asyncRequest('POST', `${BASE_URL}${path}`, JSON.stringify(body), { headers: JSON_HEADERS, tags: { name } });
 }
 
 export const ENDPOINTS = [

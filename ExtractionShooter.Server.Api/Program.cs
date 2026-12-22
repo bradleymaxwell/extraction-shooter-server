@@ -1,5 +1,6 @@
 using ExtractionShooter.Server;
 using ExtractionShooter.Server.Api.Workers;
+using ExtractionShooter.Server.Services.Metrics;
 
 var builder = WebApplication.CreateBuilder(args);
 

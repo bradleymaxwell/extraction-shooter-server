@@ -1,4 +1,5 @@
--- Runs once when the local Postgres container is first created (see compose.yaml).
+-- Runs once when the local Postgres container is first created (see compose.yaml), and on RDS when the
+-- database stack is deployed (ExtractionShooter.Server.Lambda).
 
 -- One row per occupied stash slot. The item columns match the simulation's Item (instance ID + config ID).
 CREATE TABLE stash_slots (

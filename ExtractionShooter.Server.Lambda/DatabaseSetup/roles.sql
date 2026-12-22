@@ -1,7 +1,5 @@
--- One login role per service, each granted only the tables and statements that service runs. RDS only: run once as
--- the admin user (password in the extraction-shooter/postgres secret) after init.sql:
---
---   psql -f db/roles.sql
+-- One login role per service, each granted only the tables and statements that service runs. RDS only: applied
+-- as the admin user, after init.sql, when the database stack is deployed (ExtractionShooter.Server.Lambda).
 --
 -- The roles have no password. Granting rds_iam makes them log in with RDS IAM authentication: a 15-minute token
 -- signed with the instance role's credentials, which IAM allows each service to sign for its own role only

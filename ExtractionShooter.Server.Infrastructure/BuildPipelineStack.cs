@@ -28,7 +28,7 @@ public class BuildPipelineStackProps : StackProps
 /// <para>
 /// Bucket layout: <c>builds/{service}/{commit}.tar.gz</c> for every build, and <c>latest/{service}.tar.gz</c>, a copy of
 /// the newest one. Each archive is a self-contained linux-x64 publish (no .NET runtime needed on the instance) with a
-/// <c>version.txt</c> holding the commit; the Api's also has <c>db/</c>, the schema and roles scripts.
+/// <c>version.txt</c> holding the commit.
 /// </para>
 /// <para>
 /// The GitHub connection is created pending: after the first deploy, finish it once in the console (Developer Tools,
@@ -120,7 +120,6 @@ public class BuildPipelineStack : Stack
                             "COMMIT=${CODEBUILD_RESOLVED_SOURCE_VERSION}",
                             "dotnet publish ExtractionShooter.Server.Api/ExtractionShooter.Server.Api.csproj -c Release -r linux-x64 --self-contained -o out/api",
                             "dotnet publish ExtractionShooter.Server.GameHost/ExtractionShooter.Server.GameHost.csproj -c Release -r linux-x64 --self-contained -o out/gamehost",
-                            "cp -r db out/api/db",
                             "echo \"$COMMIT\" > out/api/version.txt",
                             "echo \"$COMMIT\" > out/gamehost/version.txt",
                             // "|| exit 1": set -e ignores failures inside an && chain, so the loop would carry on without it.

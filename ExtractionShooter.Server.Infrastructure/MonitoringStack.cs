@@ -1,6 +1,7 @@
 using Amazon.CDK;
 using Amazon.CDK.AWS.CloudWatch;
 using Constructs;
+using ExtractionShooter.Server.Services.Matches;
 using ExtractionShooter.Server.Services.Metrics;
 
 namespace ExtractionShooter.Server.Infrastructure;
@@ -38,6 +39,15 @@ public class MonitoringStack : Stack
             Period = Duration.Seconds(Period)
         });
 
+        var matchesSimulated = new Metric(new MetricProps
+        {
+            Namespace = MetricsService.Namespace,
+            MetricName = MetricsService.MatchesSimulatedMetric,
+            Statistic = "Sum",
+            Label = "Matches",
+            Period = Duration.Seconds(Period)
+        });
+
         var dashboard = new Dashboard(this, "Dashboard", new DashboardProps
         {
             DashboardName = "extraction-shooter-loadtest",
@@ -50,13 +60,13 @@ public class MonitoringStack : Stack
             {
                 Title = "Api requests (time range total)",
                 Metrics = [Running(requests, "requests", "Requests")],
-                Width = 6
+                Width = 5
             }),
             new SingleValueWidget(new SingleValueWidgetProps
             {
                 Title = "5xx (time range total)",
                 Metrics = [Running(errors, "errors", "5xx responses")],
-                Width = 6
+                Width = 4
             }),
             new SingleValueWidget(new SingleValueWidgetProps
             {
@@ -71,7 +81,7 @@ public class MonitoringStack : Stack
                         Period = Duration.Seconds(Period)
                     })
                 ],
-                Width = 6
+                Width = 5
             }),
             new SingleValueWidget(new SingleValueWidgetProps
             {
@@ -82,7 +92,15 @@ public class MonitoringStack : Stack
                     queueTime.With(new MetricOptions { Statistic = "p99", Label = "p99" })
                 ],
                 SetPeriodToTimeRange = true,
-                Width = 6
+                Width = 5
+            }),
+            new SingleValueWidget(new SingleValueWidgetProps
+            {
+                Title = "Matches simulated (time range total)",
+                Metrics = [matchesSimulated],
+                SetPeriodToTimeRange = true,
+                FullPrecision = true,
+                Width = 5
             }));
 
         // Per minute.
@@ -126,6 +144,23 @@ public class MonitoringStack : Stack
                 Width = 12
             }));
 
+        // Capacity: what runs out first, and what the scaling did about it.
+        dashboard.AddWidgets(
+            Graph("Matches simulated per minute", 12, matchesSimulated),
+            Graph("CPU, %", 12,
+                Named("AWS/EC2", "CPUUtilization", "AutoScalingGroupName", "extraction-shooter-api", "Api (average)"),
+                Named("AWS/EC2", "CPUUtilization", "AutoScalingGroupName", "extraction-shooter-gamehost", "GameHost (average)"),
+                Named("AWS/RDS", "CPUUtilization", "DBInstanceIdentifier", "extraction-shooter-postgres", "Database")));
+        dashboard.AddWidgets(
+            Graph("Instances in service", 8,
+                Named("AWS/AutoScaling", "GroupInServiceInstances", "AutoScalingGroupName", "extraction-shooter-api", "Api"),
+                Named("AWS/AutoScaling", "GroupInServiceInstances", "AutoScalingGroupName", "extraction-shooter-gamehost", "GameHost")),
+            Graph("Database connections", 8,
+                Named("AWS/RDS", "DatabaseConnections", "DBInstanceIdentifier", "extraction-shooter-postgres", "Connections")),
+            Graph("Matches waiting for a GameHost (SQS)", 8,
+                Named("AWS/SQS", "ApproximateNumberOfMessagesVisible", "QueueName", CreateMatchMessage.Queue, "Waiting", "Maximum"),
+                Named("AWS/SQS", "ApproximateNumberOfMessagesVisible", "QueueName", $"{CreateMatchMessage.Queue}-dlq", "Failed (dead-letter)", "Maximum")));
+
         dashboard.AddWidgets(new TextWidget(new TextWidgetProps
         {
             Markdown = """
@@ -133,12 +168,34 @@ public class MonitoringStack : Stack
                 **5xx:** the ALB only publishes 5xx counts in minutes that had one, so no data there means none.
                 **Latency** is the ALB's `TargetResponseTime`: from the ALB sending a request to the Api until the response, so no internet time. k6's own summary has the client-side view.
                 **Queue time** is per matched party, recorded by the Api's queue worker. Parties that timed out (30s) aren't in it.
+                **Matches simulated** are counted by the GameHosts once a match has been played to the end and its results saved.
                 **Cost:** Cost Explorer, filtered to the cost allocation tag `CostScope` = `project` (excludes monitoring and the k6 host), daily. Costs show up about a day later. See the infrastructure README.
                 """,
             Width = 24,
-            Height = 5
+            Height = 6
         }));
     }
+
+    /// <summary>A graph of one or more lines, from zero.</summary>
+    private static GraphWidget Graph(string title, int width, params IMetric[] metrics) => new(new GraphWidgetProps
+    {
+        Title = title,
+        Left = metrics,
+        LeftYAxis = new YAxisProps { Min = 0, ShowUnits = false },
+        Width = width
+    });
+
+    /// <summary>A metric of a resource whose name is the same on every deploy.</summary>
+    private static Metric Named(string ns, string metricName, string dimension, string name, string label, string statistic = "Average") =>
+        new(new MetricProps
+        {
+            Namespace = ns,
+            MetricName = metricName,
+            DimensionsMap = new Dictionary<string, string> { [dimension] = name },
+            Label = label,
+            Statistic = statistic,
+            Period = Duration.Seconds(Period)
+        });
 
     /// <summary>One ALB metric, all runs' series combined into one line.</summary>
     private static MathExpression Search(string metricName, string statistic, string label)

@@ -53,8 +53,18 @@ public class ApplicationStackProps : StackProps
     /// </summary>
     public bool UseLoadBalancerHealthCheck { get; init; } = false;
 
-    /// <summary>Most instances each group may scale out to. At least 2, so rolling updates can keep one in service.</summary>
-    public int ApiMaxInstances { get; init; } = 4;
+    /// <summary>
+    /// Instances each group starts with and never goes below. Sized for a load test's ramp to 10k players: CPU scaling
+    /// takes minutes to react, too late for a group that starts at one.
+    /// </summary>
+    public int ApiMinInstances { get; init; } = 3;
+    public int GameHostMinInstances { get; init; } = 2;
+
+    /// <summary>
+    /// Most instances each group may scale out to. At least 2, so rolling updates can keep one in service. The account's
+    /// Spot vCPU limit (32 by default) applies to both groups together.
+    /// </summary>
+    public int ApiMaxInstances { get; init; } = 8;
     public int GameHostMaxInstances { get; init; } = 4;
 
     /// <summary>
@@ -70,7 +80,7 @@ public class ApplicationStackProps : StackProps
 
 /// <summary>
 /// The compute and messaging: the Api behind an internet-facing ALB, the GameHost, each an Auto Scaling group of Spot
-/// instances starting at one, and the create-match SQS queue between them. Each group only launches into
+/// instances, and the create-match SQS queue between them. Each group only launches into
 /// <see cref="ApplicationStackProps.Subnets"/>, so with a single-AZ network it never scales into the second AZ.
 /// </summary>
 public class ApplicationStack : Stack
@@ -79,6 +89,15 @@ public class ApplicationStack : Stack
     private const string CreateMatchQueueName = CreateMatchMessage.Queue;
     private const string CreateMatchDeadLetterQueueName = $"{CreateMatchMessage.Queue}-dlq";
     private readonly ApplicationStackProps _props;
+
+    /// <summary>The Api's public address: the ALB.</summary>
+    public string BaseUrl { get; }
+
+    /// <summary>
+    /// The ALB's. It allows no inbound traffic here: whatever should reach the Api adds itself (see
+    /// <see cref="LoadTestStack"/>), so nothing else can use up the servers during a load test.
+    /// </summary>
+    public ISecurityGroup LoadBalancerSecurityGroup { get; }
 
     public ApplicationStack(Construct scope, string id, ApplicationStackProps props) : base(scope, id, props)
     {
@@ -98,7 +117,7 @@ public class ApplicationStack : Stack
             DeadLetterQueue = new DeadLetterQueue { Queue = createMatchDeadLetterQueue, MaxReceiveCount = 5 }
         });
 
-        // Api: behind the ALB, the only thing the internet can reach. Inbound is the app port from the ALB only (added
+        // Api: behind the ALB, the only thing with a public address. Inbound is the app port from the ALB only (added
         // by AddTargets below); replies to the ALB go back out through connection tracking, so there is no outbound
         // rule to the ALB. It publishes create-match messages (SendMessageBatch is authorised by sqs:SendMessage).
         var api = CreateSpotGroup(
@@ -106,10 +125,9 @@ public class ApplicationStack : Stack
             "ExtractionShooter.Server.Api",
             new Dictionary<string, string>
             {
-                ["ASPNETCORE_URLS"] = $"http://+:{props.ApiPort}",
-                // Queue times to CloudWatch, for the dashboard.
-                ["Metrics__Enabled"] = "true"
+                ["ASPNETCORE_URLS"] = $"http://+:{props.ApiPort}"
             },
+            props.ApiMinInstances,
             props.ApiMaxInstances,
             DatabaseStack.ApiUser,
             new PolicyStatement(new PolicyStatementProps
@@ -125,17 +143,6 @@ public class ApplicationStack : Stack
                 })
                 : HealthChecks.Ec2(new Ec2HealthChecksOptions { GracePeriod = Duration.Minutes(2) }));
 
-        // Queue time metrics (MetricsService), to its own namespace only. PutMetricData has no resource ARN to scope to.
-        api.Role.AddToPolicy(new PolicyStatement(new PolicyStatementProps
-        {
-            Actions = ["cloudwatch:PutMetricData"],
-            Resources = ["*"],
-            Conditions = new Dictionary<string, object>
-            {
-                ["StringEquals"] = new Dictionary<string, object> { ["cloudwatch:namespace"] = MetricsService.Namespace }
-            }
-        }));
-
         var loadBalancer = new ApplicationLoadBalancer(this, "LoadBalancer", new ApplicationLoadBalancerProps
         {
             LoadBalancerName = "extraction-shooter-api",
@@ -144,10 +151,13 @@ public class ApplicationStack : Stack
             VpcSubnets = new SubnetSelection { SubnetType = SubnetType.PUBLIC }
         });
         
+        LoadBalancerSecurityGroup = loadBalancer.Connections.SecurityGroups[0];
+
         var listener = loadBalancer.AddListener("Http", new BaseApplicationListenerProps
         {
             Port = 80,
-            Open = true
+            // Not open to the internet: see LoadBalancerSecurityGroup. For real players, open it here.
+            Open = false
         });
         
         // Also lets the ALB reach the Api instances on the app port.
@@ -179,6 +189,7 @@ public class ApplicationStack : Stack
                 // Only its /health endpoint listens, and only for checks from the instance itself.
                 ["ASPNETCORE_URLS"] = "http://127.0.0.1:8080"
             },
+            props.GameHostMinInstances,
             props.GameHostMaxInstances,
             DatabaseStack.GameHostUser,
             new PolicyStatement(new PolicyStatementProps
@@ -188,10 +199,11 @@ public class ApplicationStack : Stack
             }),
             HealthChecks.Ec2(new Ec2HealthChecksOptions { GracePeriod = Duration.Minutes(2) }));
 
+        BaseUrl = $"http://{loadBalancer.LoadBalancerDnsName}";
         _ = new CfnOutput(this, "LoadBalancerUrl", new CfnOutputProps
         {
             Description = "Base URL of the Api",
-            Value = $"http://{loadBalancer.LoadBalancerDnsName}"
+            Value = BaseUrl
         });
         _ = new CfnOutput(this, "ApiAutoScalingGroupName", new CfnOutputProps { Value = api.Group.AutoScalingGroupName });
         _ = new CfnOutput(this, "GameHostAutoScalingGroupName", new CfnOutputProps { Value = gameHost.Group.AutoScalingGroupName });
@@ -201,7 +213,7 @@ public class ApplicationStack : Stack
     private record SpotGroup(AutoScalingGroup Group, Role Role);
 
     /// <summary>
-    /// An Auto Scaling group of Spot instances for one service, starting at one instance and scaling on CPU.
+    /// An Auto Scaling group of Spot instances for one service, starting at <paramref name="minInstances"/> and scaling on CPU.
     /// </summary>
     /// <remarks>
     /// The instances' role can log in to the database as <paramref name="databaseUser"/> only (IAM authentication), do
@@ -213,6 +225,7 @@ public class ApplicationStack : Stack
         string service,
         string executable,
         Dictionary<string, string> environment,
+        int minInstances,
         int maxInstances,
         string databaseUser,
         PolicyStatement queueAccess,
@@ -235,6 +248,16 @@ public class ApplicationStack : Stack
         role.AddToPolicy(queueAccess);
         // rds-db:connect for this one database user: lets the instances sign login tokens for it, and no other user.
         _props.Database.GrantConnect(role, databaseUser);
+        // Custom metrics (MetricsService), to their own namespace only. PutMetricData has no resource ARN to scope to.
+        role.AddToPolicy(new PolicyStatement(new PolicyStatementProps
+        {
+            Actions = ["cloudwatch:PutMetricData"],
+            Resources = ["*"],
+            Conditions = new Dictionary<string, object>
+            {
+                ["StringEquals"] = new Dictionary<string, object> { ["cloudwatch:namespace"] = MetricsService.Namespace }
+            }
+        }));
         // Its own service's builds only, and nothing else in the bucket (not even listing it).
         var buildsKey = service.ToLowerInvariant();
         role.AddToPolicy(new PolicyStatement(new PolicyStatementProps
@@ -287,6 +310,8 @@ public class ApplicationStack : Stack
             Role = role,
             SecurityGroup = securityGroup,
             RequireImdsv2 = true,
+            // CPU every minute instead of every 5, so scaling reacts in time.
+            DetailedMonitoring = true,
             // Lets a container on the instance reach the metadata service (for its AWS credentials).
             HttpPutResponseHopLimit = 2
         });
@@ -298,7 +323,7 @@ public class ApplicationStack : Stack
             AutoScalingGroupName = resourceName,
             Vpc = _props.Vpc,
             VpcSubnets = _props.Subnets,
-            MinCapacity = 1,
+            MinCapacity = minInstances,
             MaxCapacity = maxInstances,
             MixedInstancesPolicy = new MixedInstancesPolicy
             {
@@ -333,6 +358,8 @@ public class ApplicationStack : Stack
             // Replace a Spot instance as soon as AWS flags it at elevated risk of interruption, before the 2-minute notice.
             CapacityRebalance = true,
             HealthChecks = healthChecks,
+            // Instance counts, for the dashboard. Free.
+            GroupMetrics = [GroupMetrics.All()],
             UpdatePolicy = UpdatePolicy.RollingUpdate(new RollingUpdateOptions
             {
                 MinInstancesInService = 1,
@@ -371,10 +398,14 @@ public class ApplicationStack : Stack
             ["AWS_REGION"] = Region,
             // IAM authentication: no password, the app signs a short-lived token as this user (GameServiceSetup).
             // Require encrypts but doesn't check the server's certificate; VerifyFull needs the RDS CA bundle.
+            // The pool is capped so that both groups at their maximum (12 instances) stay under the database's connection
+            // limit, roughly 800 on a db.m7g.large; Npgsql's default of 100 each wouldn't.
             ["ConnectionStrings__Postgres"] =
                 $"Host={_props.Database.DbInstanceEndpointAddress};Port={DatabaseStack.Port};" +
-                $"Database={DatabaseStack.DatabaseName};Username={databaseUser};SSL Mode=Require",
-            ["Postgres__UseIamAuthentication"] = "true"
+                $"Database={DatabaseStack.DatabaseName};Username={databaseUser};SSL Mode=Require;Maximum Pool Size=60",
+            ["Postgres__UseIamAuthentication"] = "true",
+            // Queue times and match counts to CloudWatch, for the dashboard.
+            ["Metrics__Enabled"] = "true"
         };
         foreach (var (variable, value) in environment)
         {

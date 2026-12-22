@@ -18,6 +18,9 @@ public class MetricsService
     /// <summary>How long each matched ticket (one party) waited between queueing and being matched, in seconds.</summary>
     public const string QueueTimeMetric = "QueueTime";
 
+    /// <summary>Matches played to the end with their results saved; crashed matches aren't counted.</summary>
+    public const string MatchesSimulatedMetric = "MatchesSimulated";
+
     // PutMetricData limits: 150 distinct values per datum, 1,000 datums per request.
     private const int MaxValuesPerDatum = 150;
     private const int MaxDatumsPerRequest = 1000;
@@ -26,6 +29,7 @@ public class MetricsService
     private readonly ILogger<MetricsService> _logger;
     private readonly bool _enabled;
     private readonly ConcurrentQueue<double> _queueTimes = new();
+    private int _matchesSimulated;
 
     public MetricsService(IAmazonCloudWatch cloudWatch, IConfiguration configuration, ILogger<MetricsService> logger)
     {
@@ -47,6 +51,14 @@ public class MetricsService
         }
     }
 
+    public void RecordMatchSimulated()
+    {
+        if (_enabled)
+        {
+            Interlocked.Increment(ref _matchesSimulated);
+        }
+    }
+
     /// <summary>
     /// Sends the buffered values, timestamped now. Values are rounded to the millisecond and sent as value/count pairs,
     /// which keeps requests small and still lets CloudWatch compute percentiles. Values that fail to send are dropped
@@ -58,11 +70,6 @@ public class MetricsService
         while (_queueTimes.TryDequeue(out var value))
         {
             values.Add(value);
-        }
-
-        if (values.Count == 0)
-        {
-            return;
         }
 
         var timestamp = DateTime.UtcNow;
@@ -77,7 +84,20 @@ public class MetricsService
                 Timestamp = timestamp,
                 Values = chunk.Select(c => c.Value).ToList(),
                 Counts = chunk.Select(c => c.Count).ToList()
+            })
+            .ToList();
+
+        var matchesSimulated = Interlocked.Exchange(ref _matchesSimulated, 0);
+        if (matchesSimulated > 0)
+        {
+            datums.Add(new MetricDatum
+            {
+                MetricName = MatchesSimulatedMetric,
+                Unit = StandardUnit.Count,
+                Timestamp = timestamp,
+                Value = matchesSimulated
             });
+        }
 
         foreach (var request in datums.Chunk(MaxDatumsPerRequest))
         {
@@ -89,7 +109,7 @@ public class MetricsService
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
-                _logger.LogError(ex, "Failed to send {Count} {Metric} values to CloudWatch", request.Sum(d => d.Counts.Sum()), QueueTimeMetric);
+                _logger.LogError(ex, "Failed to send {Count} metric datums to CloudWatch", request.Length);
             }
         }
     }

@@ -117,6 +117,7 @@ public class NetworkStack : Stack
         AddInterfaceEndpoint("Ssm", InterfaceVpcEndpointAwsService.SSM); // Session Manager (no SSH)
         AddInterfaceEndpoint("SsmMessages", InterfaceVpcEndpointAwsService.SSM_MESSAGES);
         AddInterfaceEndpoint("Ec2Messages", InterfaceVpcEndpointAwsService.EC2_MESSAGES);
+        AddInterfaceEndpoint("SecretsManager", InterfaceVpcEndpointAwsService.SECRETS_MANAGER); // admin login, for the database setup
         // CloudWatch metrics (the Api's queue time). Monitoring, not the project itself, so tagged out of its cost.
         var monitoring = AddInterfaceEndpoint("Monitoring", InterfaceVpcEndpointAwsService.CLOUDWATCH_MONITORING);
         Amazon.CDK.Tags.Of(monitoring).Add(CostScope.Key, CostScope.Monitoring);
