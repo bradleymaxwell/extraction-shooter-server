@@ -19,11 +19,11 @@ public class LoadTestStackProps : StackProps
     public required IBucket ResultsBucket { get; init; }
 
     /// <summary>
-    /// Not burstable: k6 running out of CPU credits would show up as server latency. 16 GiB because k6 keeps every
-    /// measurement until the end (about 210 bytes per request) on top of about 0.5 MiB per party: roughly 11 GiB for three
-    /// hours at 20k players.
+    /// Not burstable: k6 running out of CPU credits would show up as server latency. Memory depends on the number of
+    /// parties, about 0.5 MiB each (5 GiB for 20k players), not on the length of the run: see the Loadtest project's
+    /// ec2/run.sh.
     /// </summary>
-    public InstanceType InstanceType { get; init; } = InstanceType.Of(InstanceClass.M7I, InstanceSize.XLARGE);
+    public InstanceType InstanceType { get; init; } = InstanceType.Of(InstanceClass.C7I, InstanceSize.XLARGE);
 }
 
 /// <summary>
@@ -33,7 +33,11 @@ public class LoadTestStackProps : StackProps
 /// </summary>
 public class LoadTestStack : Stack
 {
+    /// <summary>Each run's summary and output. Kept.</summary>
     public const string ResultsPrefix = "loadtest-results";
+
+    /// <summary>Each run's measurements, only needed until they're summarized. The bucket deletes them after a few days.</summary>
+    public const string RawPrefix = "loadtest-raw";
 
     // Pinned, so runs stay comparable. The checksum is from the release's checksums.txt: change both together.
     private const string K6Version = "v2.4.0";
@@ -69,7 +73,11 @@ public class LoadTestStack : Stack
         role.AddToPolicy(new PolicyStatement(new PolicyStatementProps
         {
             Actions = ["s3:PutObject"],
-            Resources = [props.ResultsBucket.ArnForObjects($"{ResultsPrefix}/*")]
+            Resources =
+            [
+                props.ResultsBucket.ArnForObjects($"{ResultsPrefix}/*"),
+                props.ResultsBucket.ArnForObjects($"{RawPrefix}/*")
+            ]
         }));
 
         // The k6 scripts, uploaded on deploy from the working copy.
@@ -97,6 +105,7 @@ public class LoadTestStack : Stack
             "cat > /etc/loadtest.env <<'EOF'\n" +
                 $"BASE_URL={props.BaseUrl}\n" +
                 $"RESULTS_URL=s3://{props.ResultsBucket.BucketName}/{ResultsPrefix}\n" +
+                $"RAW_URL=s3://{props.ResultsBucket.BucketName}/{RawPrefix}\n" +
                 $"AWS_REGION={Region}\n" +
                 "HOME=/home/loadtest\n" +
                 "PATH=/usr/local/bin:/usr/bin:/bin\n" +

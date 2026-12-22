@@ -63,6 +63,8 @@ public class BuildPipelineStack : Stack
                 new LifecycleRule { Prefix = $"{BuildsPrefix}/", Expiration = Duration.Days(90) },
                 // The pipeline's own hand-over from source to build, only needed during an execution.
                 new LifecycleRule { Prefix = $"{PipelinePrefix}/", Expiration = Duration.Days(7) },
+                // Load test measurements: summarized at the end of the run, so only needed if that went wrong.
+                new LifecycleRule { Prefix = $"{LoadTestStack.RawPrefix}/", Expiration = Duration.Days(3) },
                 new LifecycleRule { AbortIncompleteMultipartUploadAfter = Duration.Days(1) }
             ]
         });
