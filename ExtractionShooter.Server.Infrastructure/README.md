@@ -8,7 +8,7 @@ after each load test run, plus a monitoring stack and a build pipeline stack tha
 | `ExtractionShooter-Network` (`NetworkStack`) | VPC (`10.0.0.0/16`) across two AZs, with a public, an application and a database `/20` subnet in each. No NAT gateway: VPC endpoints for S3, SQS, SSM and CloudWatch metrics instead. |
 | `ExtractionShooter-Database` (`DatabaseStack`) | RDS for PostgreSQL 17.9 (`db.m7g.large`, 20 GiB gp3, encrypted) in the database subnets. The services log in with IAM authentication, no passwords; the admin's password is generated into Secrets Manager (`extraction-shooter/postgres`). Performance Insights is on. No backups, and deleted without a snapshot on teardown. |
 | `ExtractionShooter-Application` (`ApplicationStack`) | Two Auto Scaling groups of Spot instances in the application subnets, each starting at 1 (max 4) and scaling on average CPU: the **Api**, behind an internet-facing ALB (HTTP on 80) in the public subnets, and the **GameHost**. The `create-match` SQS queue between them, with `create-match-dlq` after 5 failed receives. |
-| `ExtractionShooter-Pipeline` (`PipelineStack`) | The build pipeline: GitHub (CodeConnections) → CodeBuild → the artifacts S3 bucket, which the instances boot from. **Never torn down** (termination protection is on). See [Deployment](#deployment). |
+| `ExtractionShooter-BuildPipeline` (`BuildPipelineStack`) | The build pipeline: GitHub (CodeConnections) → CodeBuild → the artifacts S3 bucket, which the instances boot from. **Never torn down** (termination protection is on). See [Deployment](#deployment). |
 | `ExtractionShooter-Monitoring` (`MonitoringStack`) | The `extraction-shooter-loadtest` CloudWatch dashboard. **Never torn down** (termination protection is on): it references nothing in the other stacks and shows any run by its time range. See [Load test metrics](#load-test-metrics). |
 
 **Single AZ.** By default (`NetworkStackProps.SingleAz`) the instances, the database and the VPC endpoints all run in
@@ -105,7 +105,7 @@ another still uses it: destroy all three environment stacks together, as above, 
 
 ## Deployment
 
-The pipeline (`PipelineStack`) builds the latest `master` when it's started, at the start of a run, before deploying
+The pipeline (`BuildPipelineStack`) builds the latest `master` when it's started, at the start of a run, before deploying
 the environment; pushes don't start it. To start it by hand: CodePipeline console, `extraction-shooter`, "Release
 change", or:
 

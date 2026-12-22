@@ -10,7 +10,7 @@ using StageProps = Amazon.CDK.AWS.CodePipeline.StageProps;
 
 namespace ExtractionShooter.Server.Infrastructure;
 
-public class PipelineStackProps : StackProps
+public class BuildPipelineStackProps : StackProps
 {
     /// <summary>The GitHub repository the pipeline builds, as owner and name.</summary>
     public required string GitHubOwner { get; init; }
@@ -36,7 +36,7 @@ public class PipelineStackProps : StackProps
 /// No GitHub token is stored anywhere.
 /// </para>
 /// </remarks>
-public class PipelineStack : Stack
+public class BuildPipelineStack : Stack
 {
     public const string PipelineName = "extraction-shooter";
     public const string LatestPrefix = "latest";
@@ -47,7 +47,7 @@ public class PipelineStack : Stack
     /// <summary>Where the builds go. The instances may read their own service's builds from it.</summary>
     public Bucket ArtifactsBucket { get; }
 
-    public PipelineStack(Construct scope, string id, PipelineStackProps props) : base(scope, id, props)
+    public BuildPipelineStack(Construct scope, string id, BuildPipelineStackProps props) : base(scope, id, props)
     {
         ArtifactsBucket = new Bucket(this, "Artifacts", new BucketProps
         {
@@ -123,10 +123,11 @@ public class PipelineStack : Stack
                             "cp -r db out/api/db",
                             "echo \"$COMMIT\" > out/api/version.txt",
                             "echo \"$COMMIT\" > out/gamehost/version.txt",
+                            // "|| exit 1": set -e ignores failures inside an && chain, so the loop would carry on without it.
                             "for service in api gamehost; do " +
                                 "tar -czf \"$service.tar.gz\" -C \"out/$service\" . && " +
                                 $"aws s3 cp \"$service.tar.gz\" \"s3://$ARTIFACTS_BUCKET/{BuildsPrefix}/$service/$COMMIT.tar.gz\" && " +
-                                $"aws s3 cp \"s3://$ARTIFACTS_BUCKET/{BuildsPrefix}/$service/$COMMIT.tar.gz\" \"s3://$ARTIFACTS_BUCKET/{LatestPrefix}/$service.tar.gz\"; " +
+                                $"aws s3 cp \"s3://$ARTIFACTS_BUCKET/{BuildsPrefix}/$service/$COMMIT.tar.gz\" \"s3://$ARTIFACTS_BUCKET/{LatestPrefix}/$service.tar.gz\" || exit 1; " +
                             "done",
                             "echo \"Published $COMMIT\""
                         }

@@ -242,8 +242,8 @@ public class ApplicationStack : Stack
             Actions = ["s3:GetObject"],
             Resources =
             [
-                _props.ArtifactsBucket.ArnForObjects($"{PipelineStack.LatestPrefix}/{buildsKey}.tar.gz"),
-                _props.ArtifactsBucket.ArnForObjects($"{PipelineStack.BuildsPrefix}/{buildsKey}/*")
+                _props.ArtifactsBucket.ArnForObjects($"{BuildPipelineStack.LatestPrefix}/{buildsKey}.tar.gz"),
+                _props.ArtifactsBucket.ArnForObjects($"{BuildPipelineStack.BuildsPrefix}/{buildsKey}/*")
             ]
         }));
 
@@ -361,8 +361,8 @@ public class ApplicationStack : Stack
         Dictionary<string, string> environment)
     {
         var key = _props.BuildVersion == "latest"
-            ? $"{PipelineStack.LatestPrefix}/{buildsKey}.tar.gz"
-            : $"{PipelineStack.BuildsPrefix}/{buildsKey}/{_props.BuildVersion}.tar.gz";
+            ? $"{BuildPipelineStack.LatestPrefix}/{buildsKey}.tar.gz"
+            : $"{BuildPipelineStack.BuildsPrefix}/{buildsKey}/{_props.BuildVersion}.tar.gz";
         var installDirectory = $"/opt/{name}";
 
         var settings = new Dictionary<string, string>

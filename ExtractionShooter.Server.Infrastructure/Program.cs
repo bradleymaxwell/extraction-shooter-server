@@ -13,15 +13,15 @@ var monitoring = new MonitoringStack(app, $"{stackPrefix}-Monitoring", new Stack
 });
 Tags.Of(monitoring).Add(CostScope.Key, CostScope.Monitoring);
 
-// Never torn down either: builds every push and keeps the builds the environment's instances boot from.
-var pipeline = new PipelineStack(app, $"{stackPrefix}-Pipeline", new PipelineStackProps
+// Never torn down either: builds master when started and keeps the builds the environment's instances boot from.
+var buildPipeline = new BuildPipelineStack(app, $"{stackPrefix}-BuildPipeline", new BuildPipelineStackProps
 {
     Description = "Extraction Shooter: build pipeline and artifacts bucket (never torn down)",
     TerminationProtection = true,
     GitHubOwner = "bradleymaxwell",
     GitHubRepository = "extraction-shooter-server"
 });
-Tags.Of(pipeline).Add(CostScope.Key, CostScope.Pipeline);
+Tags.Of(buildPipeline).Add(CostScope.Key, CostScope.Pipeline);
 
 // The environment, deployed for a run and torn down after it.
 var network = new NetworkStack(app, $"{stackPrefix}-Network", new NetworkStackProps
@@ -46,7 +46,7 @@ var application = new ApplicationStack(app, $"{stackPrefix}-Application", new Ap
     Database = database.Database,
     EndpointSecurityGroup = network.EndpointSecurityGroup,
     S3PrefixListId = network.S3PrefixListId,
-    ArtifactsBucket = pipeline.ArtifactsBucket,
+    ArtifactsBucket = buildPipeline.ArtifactsBucket,
     // cdk deploy -c buildVersion=<commit> runs a past build instead of the newest.
     BuildVersion = app.Node.TryGetContext("buildVersion") as string ?? "latest"
 });
