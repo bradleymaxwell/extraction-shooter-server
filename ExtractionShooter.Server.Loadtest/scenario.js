@@ -15,8 +15,16 @@ const MATCH_WAIT_SECONDS = 30 - POLL_INTERVAL_SECONDS;
 const IN_MATCH_TIMEOUT_MS = 4 * 60 * 1000;
 const RAMP = __ENV.RAMP || '2m';
 const HOLD = __ENV.HOLD || '10m';
+// Optional second step, after HOLD: ramp on to PEAK_PARTIES and hold that too.
+const PEAK_STAGES = __ENV.PEAK_PARTIES
+  ? [
+      { duration: __ENV.PEAK_RAMP || '5m', target: Number(__ENV.PEAK_PARTIES) },
+      { duration: __ENV.PEAK_HOLD || '10m', target: Number(__ENV.PEAK_PARTIES) },
+    ]
+  : [];
 // Parties stop queueing once the ramp-down starts: with fewer parties left, the last ones queued can't fill a match.
-const STOP_QUEUEING_AFTER_MS = parseDurationMs(RAMP) + parseDurationMs(HOLD);
+const STOP_QUEUEING_AFTER_MS = [RAMP, HOLD, ...PEAK_STAGES.map((stage) => stage.duration)]
+  .reduce((total, duration) => total + parseDurationMs(duration), 0);
 
 const matchmakingWait = new Trend('matchmaking_wait', true); // queued -> in a match
 const matchCycle = new Trend('match_cycle', true); // queued -> free again (match settled)
@@ -37,6 +45,7 @@ export const options = {
       stages: [
         { duration: RAMP, target: Number(__ENV.PARTIES || 50) },
         { duration: HOLD, target: Number(__ENV.PARTIES || 50) },
+        ...PEAK_STAGES,
         { duration: '1m', target: 0 },
       ],
       // Let parties in a match finish their cycle rather than cutting them off mid-match.

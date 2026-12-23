@@ -23,13 +23,13 @@ public class LoadTestStackProps : StackProps
     /// parties, about 0.6 MiB each (6 GiB for 20k players), not on the length of the run: see the Loadtest project's
     /// ec2/run.sh. 32 GiB is enough for more than 60k players.
     /// </summary>
-    public InstanceType InstanceType { get; init; } = InstanceType.Of(InstanceClass.M5, InstanceSize.XLARGE2);
+    public InstanceType InstanceType { get; init; } = InstanceType.Of(InstanceClass.R7A, InstanceSize.XLARGE);
 
     /// <summary>
-    /// Spot costs about a tenth of on-demand. If AWS takes the instance back the run ends there, with the measurements
-    /// so far in S3. Turn it off for a run that has to finish.
+    /// Spot costs about a fifth of on-demand, but if AWS takes the instance back the run ends there, with the measurements
+    /// so far in S3. Off by default: an m5.2xlarge and an r7a.xlarge were both lost within 20 minutes.
     /// </summary>
-    public bool Spot { get; init; } = true;
+    public bool Spot { get; init; }
 }
 
 /// <summary>
